@@ -54,7 +54,7 @@ function fillCityOptions(select){
 function fillListingRegionOptions(select){
   if(!select)return;
   const current=select.value;
-  select.replaceChildren(new Option("Выберите область",""));
+  select.replaceChildren(new Option("Выберите область или город",""));
   marketRegions.forEach(region=>select.add(new Option(region.name+(region.administrative_subordination==="republican"?" (город республиканского подчинения)":""),region.name)));
   if(current)select.value=current;
 }
@@ -68,6 +68,14 @@ function fillListingDistrictOptions(select,regionName){
   select.disabled=!region||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
 }
+function getLocationAncestor(item,type){
+  let current=item;
+  for(let depth=0;depth<8&&current?.parent_code;depth++){
+    current=marketLocations.find(row=>row.code===current.parent_code);
+    if(current?.location_type===type)return current;
+  }
+  return null;
+}
 function fillListingCityOptions(select,regionName,districtName=""){
   if(!select)return;
   const current=select.value;
@@ -75,7 +83,7 @@ function fillListingCityOptions(select,regionName,districtName=""){
   const district=marketDistricts.find(item=>item.name===districtName&&item.parent_code===region?.code);
   let rows=[];
   if(region?.administrative_subordination==="republican")rows=[region];
-  else if(region&&district)rows=marketCities.filter(item=>item.parent_code===district.code);
+  else if(region&&district)rows=marketCities.filter(item=>getLocationAncestor(item,"district")?.code===district.code);
   else if(region)rows=marketCities.filter(item=>item.parent_code===region.code);
   select.replaceChildren(new Option(!region?"Сначала выберите область или город":districtName?"Выберите населённый пункт":"Выберите населённый пункт (район можно не выбирать)",""));
   rows.forEach(city=>select.add(new Option(city.name+locationTypeLabel(city),city.name)));
