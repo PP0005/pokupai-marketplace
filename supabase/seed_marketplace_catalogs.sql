@@ -578,8 +578,7 @@ insert into public.vehicle_models (make_slug,name,sort_order) values
 ('gaz','Соболь',2),
 ('uaz','Патриот',1),
 ('uaz','Хантер',2),
-('uaz','Буханка',3)
-
+('uaz','Буханка',3),
 -- Расширенный каталог популярных моделей, включая китайские марки.
 ('audi','Q2',30),
 ('audi','Q4 e-tron',31),
