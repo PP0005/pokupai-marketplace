@@ -557,6 +557,9 @@ if(loginButton)loginButton.addEventListener("click",()=>{
   const dialog=authDialog();dialog.dataset.mode="login";dialog.querySelector("#authTitle").textContent="Войти в аккаунт";dialog.querySelector("#authSubmit").textContent="Войти";dialog.querySelector("#authSwitch").textContent="Создать аккаунт";dialog.showModal();
 });
 updateAuthButton();
+if(new URLSearchParams(location.search).get("login")==="1"&&!getAuthSession()?.user?.email){
+  const dialog=authDialog();dialog.dataset.mode="login";dialog.showModal();
+}
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
   if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);refreshListingSubcategories();}
