@@ -922,8 +922,8 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
     if(listingPaging.get(target)!==state||state.request!==request)return;
     if(!append){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent=error.message||"Не удалось загрузить объявления.";target.append(note);}
     control.button.disabled=false;control.button.textContent="Повторить загрузку";
-    control.note.textContent=append?"Не удалось загрузить следующую страницу. Попробуйте ещё раз.":"";
-    control.wrap.hidden=false;
+    control.note.textContent="Не удалось загрузить следующую страницу. Попробуйте ещё раз.";
+    control.wrap.hidden=!append;
   }finally{
     if(listingPaging.get(target)===state)state.loading=false;
   }
