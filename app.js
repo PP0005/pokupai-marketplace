@@ -1,4 +1,4 @@
-const categories = [
+let categories = [
 ["Автомобили","Легковые и коммерческие авто, мотоциклы и запчасти","🚘","#e8e5df",["Легковые автомобили","Электромобили и гибриды","Мотоциклы и скутеры","Грузовые автомобили","Микроавтобусы и автобусы","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы","Спецтехника","Автомобили на запчасти","Аренда автомобилей"]],
 ["Электроника","Телефоны, ТВ, компьютеры","🎧","#e3edf0",["Мобильные телефоны","Компьютеры","Ноутбуки","Телевизоры","Аудиотехника","Игровые приставки","Планшеты","Бытовая техника"]],
 ["Одежда и обувь","Одежда, обувь, сумки","👟","#f1e7e5",["Женская одежда","Мужская одежда","Детская одежда","Обувь для женщин","Обувь для мужчин","Обувь для детей","Сумки и аксессуары","Верхняя одежда","Спортивная одежда","Бельё и домашняя одежда","Аксессуары","Спецодежда"]],
@@ -23,6 +23,50 @@ const grid=document.querySelector("#categoryGrid");
 const extra=document.querySelector("#allCategories");
 const categoryView=document.querySelector("#categoryView");
 const toast=document.querySelector("#toast");
+const marketCatalogConfig=window.POKUPAI_CONFIG||{};
+let marketCities=[];
+async function readMarketCatalog(table,query){
+  if(!marketCatalogConfig.supabaseUrl||!marketCatalogConfig.supabaseAnonKey)return [];
+  const url=marketCatalogConfig.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+table+"?"+query;
+  const response=await fetch(url,{headers:{apikey:marketCatalogConfig.supabaseAnonKey,Authorization:"Bearer "+marketCatalogConfig.supabaseAnonKey}});
+  if(!response.ok)throw new Error("Не удалось загрузить справочник "+table);
+  return response.json();
+}
+function fillCityOptions(select){
+  if(!select)return;
+  const current=select.value;
+  select.replaceChildren(new Option("Вся Беларусь",""));
+  marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
+  if(current)select.value=current;
+}
+async function loadMarketCatalogs(){
+  try{
+    const [categoryRows,locationRows,makeRows]=await Promise.all([
+      readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
+      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
+      readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc")
+    ]);
+    if(categoryRows.length){
+      categories=categoryRows.map(row=>{
+        const old=categories.find(item=>item[0]===row.name)||[];
+        return [row.name,row.description||old[1]||"",row.icon||old[2]||"📦",old[3]||"#e8ece3",Array.isArray(row.subcategories)?row.subcategories:old[4]||[]];
+      });
+    }
+    marketCities=locationRows;
+    fillCityOptions(document.querySelector("#citySelect"));
+    document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
+    window.POKUPAI_VEHICLE_MAKES=makeRows;
+    const autoMake=document.querySelector("#autoMake");
+    if(autoMake)fillVehicleMakeOptions(autoMake);
+  }catch(error){console.warn("Справочники ПОКУПАЙ не загружены:",error);}
+}
+function fillVehicleMakeOptions(select){
+  const current=select.value;
+  select.replaceChildren(new Option("Любая марка",""));
+  (window.POKUPAI_VEHICLE_MAKES||[]).forEach(make=>select.add(new Option(make.name,make.name)));
+  if(current)select.value=current;
+}
+
 function notify(message){
   toast.textContent=message;
   toast.classList.add("show");
@@ -51,7 +95,7 @@ function showCategory(categoryName){
     <section class="auto-filter-panel" aria-label="Подбор автомобиля">
       <div class="auto-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Подберите автомобиль</h3><p>Укажите основные параметры, чтобы сузить выбор.</p></div><span class="auto-filter-badge">АВТО</span></div>
       <div class="auto-filter-grid">
-        <label>Марка<select id="autoMake"><option value="">Любая марка</option><option>BMW</option><option>Audi</option><option>Mercedes-Benz</option><option>Volkswagen</option><option>Opel</option><option>Toyota</option><option>Renault</option><option>Ford</option><option>Škoda</option><option>Volvo</option><option>Другие</option></select></label>
+        <label>Марка<select id="autoMake"><option value="">Любая марка</option></select></label>
         <label>Модель<input id="autoModel" type="text" placeholder="Например, 3 Series"></label>
         <label>Цена от, BYN<input id="autoPriceMin" type="number" min="0" placeholder="Любая"></label>
         <label>Цена до, BYN<input id="autoPriceMax" type="number" min="0" placeholder="Любая"></label>
@@ -206,7 +250,7 @@ function showCategory(categoryName){
     categoryView.hidden=true;
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
   });
-  categoryView.scrollIntoView({behavior:"smooth",block:"start"});
+  fillCityOptions(categoryView.querySelector("#categoryCity"));\n  if(c[0]==="Электроника")fillCityOptions(categoryView.querySelector("#electronicsCity"));\n  const autoMakeSelect=categoryView.querySelector("#autoMake");\n  if(autoMakeSelect)fillVehicleMakeOptions(autoMakeSelect);\n  categoryView.scrollIntoView({behavior:"smooth",block:"start"});
 }
 if(!grid.children.length) categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
   <button class="category-card" type="button" data-category="${c[0]}" aria-label="Открыть категорию ${c[0]}">
@@ -471,4 +515,4 @@ if(Object.keys(initialFilters).length){
   if(searchInput)searchInput.value=initialFilters.district||initialFilters.city||initialFilters.region||"";
   loadListings(initialFilters);
   document.querySelector("#featured")?.scrollIntoView({behavior:"smooth",block:"start"});
-}else loadListings();
+}else loadListings();\nloadMarketCatalogs();
