@@ -399,12 +399,14 @@ mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
 /* Supabase-backed public listings. The public feed never selects seller phone numbers. */
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function formatPrice(value,note){if(value===0)return "Бесплатно";if(value!==null&&value!==undefined&&value!=="")return new Intl.NumberFormat("ru-BY").format(Number(value))+" BYN";return note?escapeText(note):"Цена договорная";}
+const listingById=new Map();
 function renderListings(items,target=document.querySelector("#listingGrid")){
   if(!target)return;
+  items.forEach(item=>listingById.set(String(item.id),item));
   target.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.className="listing-empty";empty.textContent="Пока нет опубликованных объявлений по этому запросу. Попробуйте изменить поиск или вернитесь позже.";target.append(empty);return;}
   items.forEach(item=>{
-    const card=document.createElement("article");card.className="listing-card";
+    const card=document.createElement("article");card.className="listing-card";card.dataset.listingId=String(item.id);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));
     const photo=document.createElement("div");photo.className="listing-photo";
     if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
     else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
@@ -416,6 +418,45 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
     info.append(price,title,meta);if(details.textContent)info.append(details);card.append(photo,info);target.append(card);
   });
 }
+
+const listingDetailDialog=document.querySelector("#listingDetailDialog");
+function openListingDetails(item){
+  if(!listingDetailDialog||!item)return;
+  const photo=listingDetailDialog.querySelector("#listingDetailPhoto");
+  const title=listingDetailDialog.querySelector("#listingDetailTitle");
+  const price=listingDetailDialog.querySelector("#listingDetailPrice");
+  const meta=listingDetailDialog.querySelector("#listingDetailMeta");
+  const description=listingDetailDialog.querySelector("#listingDetailDescription");
+  const attrs=listingDetailDialog.querySelector("#listingDetailAttributes");
+  if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){
+    photo.innerHTML='<img src="'+escapeText(item.photo_url)+'" alt="'+escapeText(item.title||"Фото объявления")+'">';
+  }else photo.innerHTML='<div class="listing-detail-no-photo">ПОКУПАЙ</div>';
+  title.textContent=item.title||"Объявление";
+  price.textContent=formatPrice(item.price,item.price_note);
+  meta.textContent=[item.city,item.district,item.region,item.category,item.subcategory].filter(Boolean).join(" · ");
+  description.textContent=item.description||"Продавец не добавил описание.";
+  attrs.replaceChildren();
+  Object.entries(item.attributes||{}).forEach(([key,value])=>{
+    if(value===null||value===undefined||value==="")return;
+    const row=document.createElement("div");row.className="listing-detail-attribute";
+    const name=document.createElement("span");name.textContent=key;
+    const val=document.createElement("strong");val.textContent=String(value);
+    row.append(name,val);attrs.append(row);
+  });
+  listingDetailDialog.showModal();
+}
+document.addEventListener("click",event=>{
+  const card=event.target.closest(".listing-card[data-listing-id]");
+  if(card)openListingDetails(listingById.get(card.dataset.listingId));
+});
+document.addEventListener("keydown",event=>{
+  if((event.key==="Enter"||event.key===" ")&&event.target.matches(".listing-card[data-listing-id]")){
+    event.preventDefault();openListingDetails(listingById.get(event.target.dataset.listingId));
+  }
+});
+document.querySelector("#closeListingDetail").addEventListener("click",()=>listingDetailDialog.close());
+listingDetailDialog.addEventListener("click",event=>{if(event.target===listingDetailDialog)listingDetailDialog.close();});
+
 async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
   if(target){target.replaceChildren();const loading=document.createElement("div");loading.className="listing-empty";loading.textContent="Загружаем объявления…";target.append(loading);}
