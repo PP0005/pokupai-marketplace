@@ -438,7 +438,6 @@ document.querySelector("#searchForm").addEventListener("submit",e=>{
   e.preventDefault();const city=document.querySelector("#citySelect").value;search(document.querySelector("#searchInput").value.trim(),city?{city}:{});
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
-document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener("click",()=>search(b.textContent.trim())));
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
   if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);}
@@ -716,8 +715,8 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
   ["category","region","district","city","subcategory","offer_type"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
   if(filters.attributes)Object.entries(filters.attributes).forEach(([key,value])=>{if(value!==""&&value!==null&&value!==undefined)params.set("attributes->>"+key,"eq."+value);});
   const priceRules=[];
-  if(filters.priceMin)priceRules.push("price.gte."+Number(filters.priceMin));
-  if(filters.priceMax)priceRules.push("price.lte."+Number(filters.priceMax));
+  if(filters.priceMin!==undefined&&filters.priceMin!==null&&filters.priceMin!=="")priceRules.push("price.gte."+Number(filters.priceMin));
+  if(filters.priceMax!==undefined&&filters.priceMax!==null&&filters.priceMax!=="")priceRules.push("price.lte."+Number(filters.priceMax));
   if(priceRules.length)params.set("and","("+priceRules.join(",")+")");
   if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
   if(filters.sort==="Сначала дороже")params.set("order","price.desc.nullslast");
