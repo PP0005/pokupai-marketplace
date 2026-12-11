@@ -181,7 +181,7 @@ insert into public.electronics_models (brand_slug,device_type,name,sort_order) v
 ('jbl','Наушники','Live'),
 ('bose','Наушники','QuietComfort'),
 ('logitech','Комплектующие','MX Master'),
-('logitech','Комплектующие','G Pro'),
+('logitech','Комплектующие','G Pro')
 on conflict (brand_slug,device_type,name) do update set sort_order=excluded.sort_order,is_active=true;
 
 
