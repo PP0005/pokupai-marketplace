@@ -18,6 +18,14 @@ where d.is_active=true
   and (p.code is null or p.location_type<>'region' or p.is_active=false)
 order by d.name;
 
+-- 2а. Сельсоветы должны быть дочерними элементами районов.
+select c.code,c.name,c.parent_code,p.name as parent_name,p.location_type as parent_type
+from public.market_locations c
+left join public.market_locations p on p.code=c.parent_code
+where c.is_active=true
+  and c.location_type='village_council'
+  and (p.code is null or p.location_type<>'district' or p.is_active=false);
+
 -- 3. Населённые пункты должны находиться под районом, областью или страной.
 select s.code,s.name,s.location_type,s.parent_code,p.name as parent_name,p.location_type as parent_type
 from public.market_locations s
@@ -65,7 +73,7 @@ from public.market_locations
 where code in ('BY-MI-MINSK-D','BY-MI-ZHODINO-D');
 
 -- 8. Записи без источника/проверки — список для редакционной сверки.
-select code,name,location_type,parent_code,catalog_source,source_record_id
+select code,name,location_type,parent_code,soato_code,settlement_subtype,catalog_source,source_record_id
 from public.market_locations
 where is_active=true
   and location_type in ('city','urban_settlement','agro_town')
