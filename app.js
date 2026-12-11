@@ -501,6 +501,15 @@ const loginButton=document.querySelector("#loginBtn");
 const authConfig=window.POKUPAI_CONFIG||{};
 const AUTH_STORAGE_KEY="pokupai.auth.session.v1";
 function getAuthSession(){try{return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)||"null");}catch{return null;}}
+async function getValidAuthSession(){
+  let session=getAuthSession();if(!session?.refresh_token)return session;
+  if(session.expires_at>Date.now()+60000)return session;
+  const response=await fetch(authConfig.supabaseUrl.replace(/\/$/,"")+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":authConfig.supabaseAnonKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:session.refresh_token})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.access_token){setAuthSession(null);return null;}
+  session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+(Number(result.expires_in)||3600)*1000,user:result.user||session.user};
+  setAuthSession(session);return session;
+}
 function setAuthSession(session){if(session)localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(session));else localStorage.removeItem(AUTH_STORAGE_KEY);updateAuthButton();}
 function updateAuthButton(){
   if(!loginButton)return;
@@ -781,14 +790,15 @@ listingForm.addEventListener("submit",async event=>{
     listingForm.querySelectorAll("[data-listing-attribute]").forEach(field=>{if(String(field.value).trim())attributes[field.dataset.listingAttribute]=field.type==="number"?Number(field.value):String(field.value).trim();});
     const rawPrice=String(data.get("price")||"").trim();
     const numericPrice=/^\d+(?:[.,]\d{1,2})?$/.test(rawPrice.replace(/\s/g,""));
+    const activeSession=await getValidAuthSession();
     const listing={
       title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,offer_type:data.get("offer_type")||"sale",
       description:String(data.get("description")).trim(),price:numericPrice?Number(rawPrice.replace(/\s/g,"").replace(",",".")):null,price_note:rawPrice&&!numericPrice?rawPrice:null,
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
-      phone:String(data.get("phone")).trim(),...(getAuthSession()?.user?.id?{seller_id:getAuthSession().user.id}:{}),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
+      phone:String(data.get("phone")).trim(),...(activeSession?.user?.id?{seller_id:activeSession.user.id}:{}),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
     };
-    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+(getAuthSession()?.access_token||config.supabaseAnonKey),"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
+    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+(activeSession?.access_token||config.supabaseAnonKey),"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
     if(!response.ok){
       const detail=await response.text();
       throw new Error("Ошибка сохранения ("+response.status+"): "+(detail||"проверьте настройки таблицы и доступ").slice(0,300));
