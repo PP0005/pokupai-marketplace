@@ -28,6 +28,8 @@ let marketCities=[];
 let marketVehicleModels=[];
 let marketElectronicsModels=[];
 let marketElectronicsBrands=[];
+let marketClothingBrands=[];
+let marketClothingSizes=[];
 async function readMarketCatalog(table,query){
   if(!marketCatalogConfig.supabaseUrl||!marketCatalogConfig.supabaseAnonKey)return [];
   const url=marketCatalogConfig.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+table+"?"+query;
@@ -44,13 +46,15 @@ function fillCityOptions(select){
 }
 async function loadMarketCatalogs(){
   try{
-    const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows]=await Promise.all([
+    const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
       readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
-      readMarketCatalog("electronics_models","select=brand_slug,device_type,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей электроники пока недоступен:",error);return [] ;})
+      readMarketCatalog("electronics_models","select=brand_slug,device_type,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей электроники пока недоступен:",error);return [] ;}),
+      readMarketCatalog("clothing_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов одежды пока недоступен:",error);return []; }),
+      readMarketCatalog("clothing_sizes","select=size_group,size,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник размеров одежды пока недоступен:",error);return []; })
     ]);
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
@@ -65,6 +69,8 @@ async function loadMarketCatalogs(){
     marketVehicleModels=modelRows;
     marketElectronicsBrands=electronicsBrandRows;
     marketElectronicsModels=electronicsModelRows;
+    marketClothingBrands=clothingBrandRows;
+    marketClothingSizes=clothingSizeRows;
     const electronicsBrandSelect=document.querySelector("#electronicsBrand");
     if(electronicsBrandSelect)fillElectronicsBrandOptions(electronicsBrandSelect);
     const electronicsModelSelect=document.querySelector("#electronicsModel");
@@ -108,6 +114,24 @@ function fillElectronicsModelOptions(select,brandName,deviceType){
   select.disabled=!brand||!select.options.length||select.options.length===1;
   if(current)select.value=current;
 }
+
+function fillClothingBrandOptions(select){
+  if(!select)return;
+  const current=select.value;
+  select.replaceChildren(new Option("Любой бренд",""));
+  marketClothingBrands.forEach(brand=>select.add(new Option(brand.name,brand.name)));
+  if(!marketClothingBrands.length)select.add(new Option("Другой бренд","Другой бренд"));
+  if(current)select.value=current;
+}
+function fillClothingSizeOptions(select,audience,clothingType){
+  if(!select)return;
+  const current=select.value;
+  const group=clothingType==="Обувь"?"shoes":(audience==="Детская"?"kids":"clothing");
+  select.replaceChildren(new Option("Любой размер",""));
+  marketClothingSizes.filter(item=>item.size_group===group).forEach(item=>select.add(new Option(item.size,item.size)));
+  if(current)select.value=current;
+}
+
 function notify(message){
   toast.textContent=message;
   toast.classList.add("show");
@@ -186,8 +210,26 @@ function showCategory(categoryName){
       </div><button type="button" class="electronics-filter-submit" id="electronicsFilterSubmit">Найти электронику <span>→</span></button>`;
     categoryView.insertBefore(panel,categoryView.querySelector(".category-subheading"));
   }
+
+  if(c[0]==="Одежда и обувь"){
+    const panel=document.createElement("section");
+    panel.className="extra-filter-panel clothing-filter-panel";
+    panel.setAttribute("aria-label","Подбор одежды и обуви");
+    panel.innerHTML=`
+      <div class="extra-filter-heading"><div><span class="eyebrow">ТОЧНЫЙ ПОДБОР</span><h3>Найдите одежду и обувь</h3><p>Подберите размер, бренд и тип товара.</p></div><span class="extra-filter-badge">STYLE</span></div>
+      <div class="extra-filter-grid">
+        <label>Для кого<select id="clothingAudience"><option value="">Любая аудитория</option><option>Женская</option><option>Мужская</option><option>Детская</option><option>Унисекс</option></select></label>
+        <label>Тип товара<select id="clothingType"><option value="">Любой тип</option><option>Одежда</option><option>Обувь</option><option>Верхняя одежда</option><option>Спортивная одежда</option><option>Бельё</option><option>Сумки и аксессуары</option><option>Спецодежда</option></select></label>
+        <label>Бренд<select id="clothingBrand"><option value="">Любой бренд</option></select></label>
+        <label>Размер<select id="clothingSize"><option value="">Любой размер</option></select></label>
+        <label>Цена от, BYN<input id="clothingPriceMin" type="number" min="0" placeholder="Любая"></label>
+        <label>Цена до, BYN<input id="clothingPriceMax" type="number" min="0" placeholder="Любая"></label>
+        <label>Состояние<select id="clothingCondition"><option value="">Любое</option><option>Новое</option><option>Как новое</option><option>Б/у</option></select></label>
+      </div><button type="button" class="extra-filter-submit" id="clothingFilterSubmit">Найти товары <span>→</span></button>`;
+    categoryView.insertBefore(panel,categoryView.querySelector(".category-subheading"));
+  }
+
   const extraFilters={
-    "Одежда и обувь":[["Для кого","select","Женская|Мужская|Детская|Унисекс"],["Размер","text","Например, M или 38"],["Тип","select","Повседневная|Спортивная|Верхняя одежда|Обувь|Аксессуары"],["Бренд","text","Название бренда"],["Цена от, BYN","number",""],["Цена до, BYN","number",""],["Состояние","select","Новое|Как новое|Б/у"]],
     "Мебель":[["Тип мебели","select","Диван|Кровать|Шкаф|Стол|Стул|Кухонная мебель|Офисная мебель"],["Материал","select","Дерево|Металл|МДФ|ДСП|Ткань|Кожа"],["Цена от, BYN","number",""],["Цена до, BYN","number",""],["Состояние","select","Новое|Б/у|После ремонта"],["Цвет","text","Любой цвет"]],
     "Детские товары":[["Возраст ребёнка","select","0–1 год|1–3 года|3–6 лет|6–12 лет|12+ лет"],["Тип товара","select","Коляска|Автокресло|Игрушки|Одежда|Обувь|Мебель|Школьные товары"],["Бренд","text","Название бренда"],["Цена от, BYN","number",""],["Цена до, BYN","number",""],["Состояние","select","Новое|Б/у"]],
     "Инструменты":[["Тип инструмента","select","Электроинструмент|Ручной инструмент|Садовый инструмент|Строительное оборудование|Сантехника|Электрика"],["Бренд","text","Название бренда"],["Питание","select","Сеть|Аккумулятор|Бензин|Ручной"],["Цена от, BYN","number",""],["Цена до, BYN","number",""],["Состояние","select","Новое|Б/у"]],
@@ -217,6 +259,28 @@ function showCategory(categoryName){
     result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
   });
   const result=categoryView.querySelector("#categoryResults");
+
+  if(c[0]==="Одежда и обувь"){
+    const audience=categoryView.querySelector("#clothingAudience");
+    const type=categoryView.querySelector("#clothingType");
+    const brand=categoryView.querySelector("#clothingBrand");
+    const size=categoryView.querySelector("#clothingSize");
+    fillClothingBrandOptions(brand);
+    fillClothingSizeOptions(size,audience.value,type.value);
+    audience.addEventListener("change",()=>fillClothingSizeOptions(size,audience.value,type.value));
+    type.addEventListener("change",()=>fillClothingSizeOptions(size,audience.value,type.value));
+    categoryView.querySelector("#clothingFilterSubmit").addEventListener("click",()=>{
+      const values={audience:audience.value,clothing_type:type.value,brand:brand.value,size:size.value,condition:categoryView.querySelector("#clothingCondition").value};
+      const filters={category:c[0],attributes:{}};
+      Object.entries(values).forEach(([key,value])=>{if(value)filters.attributes[key]=value;});
+      const min=categoryView.querySelector("#clothingPriceMin").value;
+      const max=categoryView.querySelector("#clothingPriceMax").value;
+      if(min)filters.priceMin=min;if(max)filters.priceMax=max;
+      if(!Object.keys(filters.attributes).length&&!min&&!max){notify("Выберите хотя бы один параметр для поиска.");return;}
+      result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  }
+
   if(c[0]==="Электроника"){
     categoryView.querySelector("#electronicsFilterSubmit").addEventListener("click",()=>{
       const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Модель","electronicsModel"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
@@ -293,6 +357,12 @@ function showCategory(categoryName){
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
   });
   fillCityOptions(categoryView.querySelector("#categoryCity"));
+
+  if(c[0]==="Одежда и обувь"){
+    fillClothingBrandOptions(categoryView.querySelector("#clothingBrand"));
+    fillClothingSizeOptions(categoryView.querySelector("#clothingSize"),categoryView.querySelector("#clothingAudience").value,categoryView.querySelector("#clothingType").value);
+  }
+
   if(c[0]==="Электроника"){
     fillCityOptions(categoryView.querySelector("#electronicsCity"));
     const electronicsBrandSelect=categoryView.querySelector("#electronicsBrand");
@@ -377,7 +447,7 @@ const listingForm=listingDialog.querySelector("form");
 const listingAttributeDefinitions = {
 "Автомобили":[["make","Марка","text"],["model","Модель","text"],["year","Год","number"],["mileage","Пробег, км","number"],["fuel","Топливо","select","Бензин|Дизель|Гибрид|Электро|Газ"],["gearbox","Коробка передач","select","Механика|Автомат|Робот|Вариатор"],["engine","Объём двигателя","text"]],
 "Электроника":[["device_type","Тип устройства","text"],["brand","Бренд","text"],["model","Модель","text"],["warranty","Гарантия","select","Есть|Нет"],["memory","Память / объём","text"]],
-"Одежда и обувь":[["audience","Для кого","select","Женская|Мужская|Детская|Унисекс"],["size","Размер","text"],["brand","Бренд","text"],["material","Материал","text"],["color","Цвет","text"]],
+"Одежда и обувь":[["audience","Для кого","select","Женская|Мужская|Детская|Унисекс"],["clothing_type","Тип товара","select","Одежда|Обувь|Верхняя одежда|Спортивная одежда|Бельё|Сумки и аксессуары|Спецодежда"],["size","Размер","text"],["brand","Бренд","text"],["material","Материал","text"],["color","Цвет","text"]],
 "Недвижимость":[["deal","Тип сделки","select","Продажа|Долгосрочная аренда|Посуточная аренда"],["property_type","Тип недвижимости","select","Квартира|Комната|Дом или коттедж|Дача|Земельный участок|Коммерческая недвижимость|Гараж или парковка"],["rooms","Количество комнат","number"],["area","Площадь, м²","number"],["floor","Этаж","text"],["renovation","Ремонт","text"]],
 "Мебель":[["furniture_type","Тип мебели","text"],["material","Материал","text"],["color","Цвет","text"],["width","Ширина, см","number"]],
 "Детские товары":[["age","Возраст ребёнка","text"],["item_type","Тип товара","text"],["brand","Бренд","text"]],
