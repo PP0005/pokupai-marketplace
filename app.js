@@ -26,6 +26,8 @@ const toast=document.querySelector("#toast");
 const marketCatalogConfig=window.POKUPAI_CONFIG||{};
 let marketCities=[];
 let marketVehicleModels=[];
+let marketElectronicsModels=[];
+let marketElectronicsBrands=[];
 async function readMarketCatalog(table,query){
   if(!marketCatalogConfig.supabaseUrl||!marketCatalogConfig.supabaseAnonKey)return [];
   const url=marketCatalogConfig.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+table+"?"+query;
@@ -42,11 +44,13 @@ function fillCityOptions(select){
 }
 async function loadMarketCatalogs(){
   try{
-    const [categoryRows,locationRows,makeRows,modelRows]=await Promise.all([
+    const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];})
+      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
+      readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
+      readMarketCatalog("electronics_models","select=brand_slug,device_type,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей электроники пока недоступен:",error);return [] ;})
     ]);
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
@@ -59,6 +63,12 @@ async function loadMarketCatalogs(){
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
     window.POKUPAI_VEHICLE_MAKES=makeRows;
     marketVehicleModels=modelRows;
+    marketElectronicsBrands=electronicsBrandRows;
+    marketElectronicsModels=electronicsModelRows;
+    const electronicsBrandSelect=document.querySelector("#electronicsBrand");
+    if(electronicsBrandSelect)fillElectronicsBrandOptions(electronicsBrandSelect);
+    const electronicsModelSelect=document.querySelector("#electronicsModel");
+    if(electronicsModelSelect)fillElectronicsModelOptions(electronicsModelSelect,electronicsBrandSelect?.value||"",document.querySelector("#electronicsType")?.value||"");
     const autoMake=document.querySelector("#autoMake");
     if(autoMake)fillVehicleMakeOptions(autoMake);
     const autoModel=document.querySelector("#autoModel");
@@ -81,6 +91,23 @@ function fillVehicleMakeOptions(select){
   if(current)select.value=current;
 }
 
+function fillElectronicsBrandOptions(select){
+  if(!select)return;
+  const current=select.value;
+  select.replaceChildren(new Option("Любой бренд",""));
+  marketElectronicsBrands.forEach(brand=>select.add(new Option(brand.name,brand.name)));
+  if(!marketElectronicsBrands.length){["Apple","Samsung","Xiaomi","Huawei","Lenovo","HP","ASUS","Acer","Sony","LG","Другой"].forEach(name=>select.add(new Option(name,name)));}
+  if(current)select.value=current;
+}
+function fillElectronicsModelOptions(select,brandName,deviceType){
+  if(!select)return;
+  const current=select.value;
+  const brand=marketElectronicsBrands.find(item=>item.name===brandName);
+  select.replaceChildren(new Option(brandName?"Выберите модель":"Сначала выберите бренд",""));
+  if(brand)marketElectronicsModels.filter(item=>item.brand_slug===brand.slug&&(!deviceType||item.device_type===deviceType)).forEach(item=>select.add(new Option(item.name,item.name)));
+  select.disabled=!brand||!select.options.length||select.options.length===1;
+  if(current)select.value=current;
+}
 function notify(message){
   toast.textContent=message;
   toast.classList.add("show");
@@ -149,7 +176,8 @@ function showCategory(categoryName){
       <div class="electronics-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Найдите нужную технику</h3><p>Выберите устройство, бренд и подходящий ценовой диапазон.</p></div><span class="electronics-filter-badge">TECH</span></div>
       <div class="electronics-filter-grid">
         <label>Тип устройства<select id="electronicsType"><option value="">Любое устройство</option><option>Смартфон</option><option>Ноутбук</option><option>Компьютер</option><option>Планшет</option><option>Телевизор</option><option>Игровая приставка</option><option>Наушники</option><option>Фотоаппарат</option><option>Бытовая техника</option><option>Комплектующие</option></select></label>
-        <label>Бренд<select id="electronicsBrand"><option value="">Любой бренд</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Huawei</option><option>Lenovo</option><option>HP</option><option>ASUS</option><option>Acer</option><option>LG</option><option>Sony</option><option>Другой</option></select></label>
+        <label>Бренд<select id="electronicsBrand"><option value="">Любой бренд</option></select></label>
+        <label>Модель<select id="electronicsModel" disabled><option value="">Сначала выберите бренд</option></select></label>
         <label>Цена от, BYN<input id="electronicsPriceMin" type="number" min="0" placeholder="Любая"></label>
         <label>Цена до, BYN<input id="electronicsPriceMax" type="number" min="0" placeholder="Любая"></label>
         <label>Состояние<select id="electronicsCondition"><option value="">Любое</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
@@ -191,11 +219,11 @@ function showCategory(categoryName){
   const result=categoryView.querySelector("#categoryResults");
   if(c[0]==="Электроника"){
     categoryView.querySelector("#electronicsFilterSubmit").addEventListener("click",()=>{
-      const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
+      const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Модель","electronicsModel"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
       const values=fields.map(([label,id])=>[label,categoryView.querySelector("#"+id).value]).filter(item=>item[1]);
       if(values.length){
         const filters={category:c[0],attributes:{}};
-        const map={"Тип устройства":"device_type","Бренд":"brand","Состояние":"condition","Гарантия":"warranty"};
+        const map={"Тип устройства":"device_type","Бренд":"brand","Модель":"model","Состояние":"condition","Гарантия":"warranty"};
         values.forEach(item=>{if(map[item[0]])filters.attributes[map[item[0]]]=item[1];});
         const min=values.find(item=>item[0]==="Цена от"),max=values.find(item=>item[0]==="Цена до"),city=values.find(item=>item[0]==="Город");
         if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];if(city)filters.city=city[1];
@@ -265,7 +293,15 @@ function showCategory(categoryName){
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
   });
   fillCityOptions(categoryView.querySelector("#categoryCity"));
-  if(c[0]==="Электроника")fillCityOptions(categoryView.querySelector("#electronicsCity"));
+  if(c[0]==="Электроника"){
+    fillCityOptions(categoryView.querySelector("#electronicsCity"));
+    const electronicsBrandSelect=categoryView.querySelector("#electronicsBrand");
+    const electronicsModelSelect=categoryView.querySelector("#electronicsModel");
+    fillElectronicsBrandOptions(electronicsBrandSelect);
+    fillElectronicsModelOptions(electronicsModelSelect,electronicsBrandSelect.value,categoryView.querySelector("#electronicsType").value);
+    electronicsBrandSelect.addEventListener("change",()=>fillElectronicsModelOptions(electronicsModelSelect,electronicsBrandSelect.value,categoryView.querySelector("#electronicsType").value));
+    categoryView.querySelector("#electronicsType").addEventListener("change",()=>fillElectronicsModelOptions(electronicsModelSelect,electronicsBrandSelect.value,categoryView.querySelector("#electronicsType").value));
+  }
   const autoMakeSelect=categoryView.querySelector("#autoMake");
   if(autoMakeSelect){
     fillVehicleMakeOptions(autoMakeSelect);
