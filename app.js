@@ -206,7 +206,7 @@ grid.addEventListener("click",e=>{
 });
 extra.addEventListener("click",e=>{
   const button=e.target.closest("[data-special]");
-  if(button)notify("Подборка «"+button.dataset.special+"» появится после подключения объявлений.");
+  if(button){const types={"Отдам бесплатно":"free","Обмен":"swap","Распродажа":"sale","Срочно продаю":"urgent"};document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});loadListings({offer_type:types[button.dataset.special]||"sale"});}
 });
 function search(term,filters={}){
   document.querySelector("#searchInput").value=term||"";
@@ -234,7 +234,7 @@ document.querySelectorAll("[data-region-city]").forEach(button=>button.addEventL
   search("",{city:city});
 }));
 document.querySelectorAll("[data-region-select]").forEach(select=>select.addEventListener("change",()=>{
-  if(select.value)notify("Выбран район: "+select.value);
+  if(select.value){document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});loadListings({region:select.dataset.regionSelect,district:select.value});}
 }));
 document.querySelector("#searchForm").addEventListener("submit",e=>{
   e.preventDefault();const city=document.querySelector("#citySelect").value;search(document.querySelector("#searchInput").value.trim(),city?{city}:{});
@@ -278,7 +278,7 @@ listingForm.addEventListener("submit",async event=>{
       photoUrl=config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/listing-photos/"+path;
     }
     const listing={
-      title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,
+      title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,offer_type:data.get("offer_type")||"sale",
       description:String(data.get("description")).trim(),price:(/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?Number(String(data.get("price")).trim().replace(/\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?String(data.get("price")).trim():null),
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
@@ -330,9 +330,9 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
   const config=window.POKUPAI_CONFIG||{};
   if(target){target.replaceChildren();const loading=document.createElement("div");loading.className="listing-empty";loading.textContent="Загружаем объявления…";target.append(loading);}
   if(!config.supabaseUrl||!config.supabaseAnonKey){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent="Объявления появятся здесь после подключения базы данных. Публикация пока находится в подготовке.";target.append(note);}return;}
-  const params=new URLSearchParams({select:"id,title,category,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
+  const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
-  ["category","region","district","city","subcategory"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
+  ["category","region","district","city","subcategory","offer_type"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
   if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
   if(filters.sort==="Сначала дороже")params.set("order","price.desc.nullslast");
   try{
