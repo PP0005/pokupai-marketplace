@@ -1,10 +1,4 @@
--- Связь населённых пунктов с районами для каскадного выбора в форме объявления.
--- Минск и Жодино — отдельные городские административные единицы, не районы.
-insert into public.market_locations (code,name,location_type,parent_code,sort_order)
-values
-('BY-MI-MINSK-D','г. Минск','district','BY-MI',0),
-('BY-MI-ZHODINO-D','г. Жодино','district','BY-MI',23)
-on conflict (code) do nothing;
+-- Минск и Жодино не создаются как фиктивные районы.
 
 update public.market_locations as city
 set parent_code = mapping.district_code
