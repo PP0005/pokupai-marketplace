@@ -723,7 +723,7 @@ function renderListingAttributes(category){
   if(category==="Автомобили"){
     const make=grid.querySelector('[data-listing-attribute="make"]');
     const model=grid.querySelector('[data-listing-attribute="model"]');
-    setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    setListingSelectOptions(make,"Выберите марку",getVehicleMakes().map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
     fillListingVehicleModelOptions(model,"");
     make.addEventListener("change",()=>fillListingVehicleModelOptions(model,make.value));
   }
