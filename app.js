@@ -498,7 +498,56 @@ document.querySelector("#searchForm").addEventListener("submit",e=>{
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
 const loginButton=document.querySelector("#loginBtn");
-if(loginButton)loginButton.addEventListener("click",()=>notify("Личный кабинет пока находится в разработке."));
+const authConfig=window.POKUPAI_CONFIG||{};
+const AUTH_STORAGE_KEY="pokupai.auth.session.v1";
+function getAuthSession(){try{return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY)||"null");}catch{return null;}}
+function setAuthSession(session){if(session)localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(session));else localStorage.removeItem(AUTH_STORAGE_KEY);updateAuthButton();}
+function updateAuthButton(){
+  if(!loginButton)return;
+  const session=getAuthSession();
+  loginButton.textContent=session?.user?.email?"Мой кабинет":"Войти";
+  loginButton.setAttribute("aria-label",session?.user?.email?"Открыть личный кабинет":"Войти или зарегистрироваться");
+}
+function authDialog(){
+  let dialog=document.querySelector("#authDialog");
+  if(dialog)return dialog;
+  dialog=document.createElement("dialog");dialog.id="authDialog";dialog.className="listing-dialog auth-dialog";
+  dialog.innerHTML='<form class="listing-form" id="authForm"><div class="listing-form-head"><div><span class="eyebrow">АККАУНТ ПОКУПАЙ</span><h2 id="authTitle">Войти в аккаунт</h2><p id="authIntro">Войдите, чтобы управлять своими объявлениями.</p></div><button class="dialog-close" type="button" id="authClose" aria-label="Закрыть">×</button></div><div class="listing-form-grid"><label class="form-wide">Электронная почта<input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label><label class="form-wide">Пароль<input type="password" name="password" autocomplete="current-password" required minlength="6" maxlength="72" placeholder="Не менее 6 символов"></label></div><p class="auth-status" id="authStatus" role="status" aria-live="polite"></p><div class="listing-form-foot auth-foot"><button class="sell-btn" type="submit" id="authSubmit">Войти</button><button type="button" class="auth-switch" id="authSwitch">Создать аккаунт</button></div></form>';
+  document.body.append(dialog);
+  dialog.querySelector("#authClose").addEventListener("click",()=>dialog.close());
+  dialog.querySelector("#authSwitch").addEventListener("click",()=>{
+    const register=dialog.dataset.mode!=="register";dialog.dataset.mode=register?"register":"login";
+    dialog.querySelector("#authTitle").textContent=register?"Регистрация":"Войти в аккаунт";
+    dialog.querySelector("#authIntro").textContent=register?"Создайте аккаунт, чтобы сохранять и контролировать свои объявления.":"Войдите, чтобы управлять своими объявлениями.";
+    dialog.querySelector("#authSubmit").textContent=register?"Зарегистрироваться":"Войти";
+    dialog.querySelector("#authSwitch").textContent=register?"У меня уже есть аккаунт":"Создать аккаунт";
+    dialog.querySelector('[name="password"]').autocomplete=register?"new-password":"current-password";
+    dialog.querySelector("#authStatus").textContent="";
+  });
+  dialog.querySelector("#authForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,status=dialog.querySelector("#authStatus"),submit=dialog.querySelector("#authSubmit");
+    status.textContent="";submit.disabled=true;submit.textContent="Подождите…";
+    try{
+      if(!authConfig.supabaseUrl||!authConfig.supabaseAnonKey)throw new Error("Сервис аккаунтов пока не настроен.");
+      const register=dialog.dataset.mode==="register",email=form.elements.email.value.trim(),password=form.elements.password.value;
+      const endpoint=register?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+      const response=await fetch(authConfig.supabaseUrl.replace(/\/$/,"")+endpoint,{method:"POST",headers:{"apikey":authConfig.supabaseAnonKey,"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.msg||result.message||result.error_description||result.error||"Не удалось выполнить вход.");
+      if(register&&!result.access_token){status.textContent="Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.";return;}
+      if(!result.access_token||!result.user)throw new Error("Сервис не вернул активную сессию. Проверьте подтверждение почты.");
+      setAuthSession({access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+(Number(result.expires_in)||3600)*1000,user:result.user});
+      dialog.close();notify(register?"Аккаунт создан. Добро пожаловать!":"Вы вошли в аккаунт.");if(register||loginButton)window.setTimeout(()=>{if(location.pathname.endsWith("account.html"))location.reload();},250);
+    }catch(error){status.textContent=error.message||"Ошибка авторизации.";}
+    finally{submit.disabled=false;submit.textContent=dialog.dataset.mode==="register"?"Зарегистрироваться":"Войти";}
+  });
+  return dialog;
+}
+if(loginButton)loginButton.addEventListener("click",()=>{
+  if(getAuthSession()?.user?.email){location.href="account.html";return;}
+  const dialog=authDialog();dialog.dataset.mode="login";dialog.querySelector("#authTitle").textContent="Войти в аккаунт";dialog.querySelector("#authSubmit").textContent="Войти";dialog.querySelector("#authSwitch").textContent="Создать аккаунт";dialog.showModal();
+});
+updateAuthButton();
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
   if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);refreshListingSubcategories();}
@@ -737,9 +786,9 @@ listingForm.addEventListener("submit",async event=>{
       description:String(data.get("description")).trim(),price:numericPrice?Number(rawPrice.replace(/\s/g,"").replace(",",".")):null,price_note:rawPrice&&!numericPrice?rawPrice:null,
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
-      phone:String(data.get("phone")).trim(),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
+      phone:String(data.get("phone")).trim(),...(getAuthSession()?.user?.id?{seller_id:getAuthSession().user.id}:{}),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
     };
-    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
+    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+(getAuthSession()?.access_token||config.supabaseAnonKey),"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
     if(!response.ok){
       const detail=await response.text();
       throw new Error("Ошибка сохранения ("+response.status+"): "+(detail||"проверьте настройки таблицы и доступ").slice(0,300));
