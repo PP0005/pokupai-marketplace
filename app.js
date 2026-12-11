@@ -30,6 +30,12 @@ let marketRegions=[];
 let marketDistricts=[];
 let marketCities=[];
 const regionalCityCodes=new Set(["BY-BR-BREST","BY-BR-BARANOVICHI","BY-BR-PINSK","BY-VI-VITEBSK","BY-VI-NOVOPOLOTSK","BY-HO-GOMEL","BY-HR-GRODNO","BY-MO-MOGILEV","BY-MO-BOBRUISK","BY-MI-ZHODINO","BY-MI-MINSK"]);
+const DEFAULT_VEHICLE_MAKES=[
+  ["audi","Audi"],["bmw","BMW"],["byd","BYD"],["changan","Changan"],["chery","Chery"],["chevrolet","Chevrolet"],["citroen","Citroën"],["daewoo","Daewoo"],["dacia","Dacia"],["dodge","Dodge"],["fiat","Fiat"],["ford","Ford"],["geely","Geely"],["great-wall","Great Wall"],["haval","Haval"],["honda","Honda"],["hyundai","Hyundai"],["infiniti","Infiniti"],["isuzu","Isuzu"],["jaguar","Jaguar"],["jeep","Jeep"],["kia","Kia"],["lada","LADA (ВАЗ)"],["land-rover","Land Rover"],["lexus","Lexus"],["mazda","Mazda"],["mercedes-benz","Mercedes-Benz"],["mitsubishi","Mitsubishi"],["nissan","Nissan"],["opel","Opel"],["peugeot","Peugeot"],["porsche","Porsche"],["renault","Renault"],["rover","Rover"],["seat","SEAT"],["skoda","Škoda"],["subaru","Subaru"],["suzuki","Suzuki"],["tesla","Tesla"],["toyota","Toyota"],["volkswagen","Volkswagen"],["volvo","Volvo"],["газ","ГАЗ"],["заз","ЗАЗ"],["зил","ЗИЛ"],["камаз","КАМАЗ"],["маз","МАЗ"],["москвич","Москвич"],["уаз","УАЗ"],["мото-другие","Другие марки"]
+].map(([slug,name],sort_order)=>({slug,name,sort_order}));
+const DEFAULT_VEHICLE_MODELS=[
+  ["audi","A1 A3 A4 A5 A6 A7 A8 Q2 Q3 Q5 Q7 Q8 e-tron"],["bmw","1 серия 2 серия 3 серия 4 серия 5 серия 6 серия 7 серия X1 X2 X3 X4 X5 X6 X7 Z4"],["byd","Atto 3 Dolphin Han Qin Seal Song Tang Yuan"],["changan","Alsvin CS35 CS55 CS75 CS85 CS95 UNI-K UNI-T"],["chery","Arrizo 5 Arrizo 8 Tiggo 4 Tiggo 7 Tiggo 8"],["chevrolet","Aveo Cruze Captiva Equinox Malibu Orlando Spark Tahoe"],["citroen","C3 C4 C5 Aircross Berlingo Jumpy"],["dacia","Duster Logan Sandero Spring"],["fiat","500 Doblo Ducato Panda Tipo"],["ford","C-Max EcoSport Fiesta Focus Kuga Mondeo Ranger Transit"],["geely","Atlas Coolray Emgrand Geometry Monjaro Okavango Tugella"],["great-wall","Hover Poer Wingle"],["haval","Dargo F7 F7x H2 H6 Jolion M6"],["honda","Accord Civic CR-V HR-V Jazz Pilot"],["hyundai","Accent Creta Elantra i30 Santa Fe Solaris Tucson"],["infiniti","FX35 FX37 Q50 QX50 QX60 QX70"],["jaguar","E-Pace F-Pace F-Type I-Pace XE XF XJ"],["jeep","Cherokee Compass Grand Cherokee Renegade Wrangler"],["kia","Ceed Cerato K5 Rio Sorento Soul Sportage Stinger"],["lada","Granta Kalina Niva Priora Vesta XRAY"],["land-rover","Defender Discovery Discovery Sport Freelander Range Rover Range Rover Sport"],["lexus","ES GS GX IS LX NX RX UX"],["mazda","2 3 6 CX-3 CX-5 CX-7 CX-9 CX-30 MX-5"],["mercedes-benz","A-Класс B-Класс C-Класс E-Класс S-Класс GLA GLB GLC GLE GLS G-Класс Vito Sprinter"],["mitsubishi","ASX Eclipse Cross L200 Lancer Outlander Pajero"],["nissan","Almera Juke Leaf Murano Qashqai X-Trail Pathfinder Patrol"],["opel","Astra Corsa Crossland Insignia Mokka Zafira"],["peugeot","208 2008 3008 308 408 508 5008 Partner"],["porsche","911 Cayenne Macan Panamera Taycan"],["renault","Arkana Captur Clio Duster Fluence Kadjar Kaptur Logan Megane Sandero"],["skoda","Fabia Karoq Kodiaq Octavia Rapid Roomster Superb Yeti"],["subaru","Forester Impreza Legacy Outback XV"],["suzuki","Grand Vitara Jimny SX4 Swift Vitara"],["tesla","Model 3 Model S Model X Model Y Cybertruck"],["toyota","Auris Avensis Camry Corolla Highlander Land Cruiser Prius RAV4 Yaris"],["volkswagen","Amarok Arteon Caddy Golf Jetta Passat Polo Tiguan Touareg Touran Transporter"],["volvo","C30 S40 S60 S80 S90 V40 V60 V90 XC40 XC60 XC90"],["газ","3302 Газель Соболь"],["камаз","4310 5320 5490 65115"],["маз","4370 5336 5440 5551 6312"],["уаз","469 Буханка Патриот Пикап Хантер"]
+].flatMap(([make_slug,names])=>names.split(" ").map((name,sort_order)=>({make_slug,name,sort_order})));
 let marketVehicleModels=[];
 let marketElectronicsModels=[];
 let marketElectronicsBrands=[];
@@ -102,8 +108,8 @@ async function loadMarketCatalogs(){
     const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order,administrative_subordination,is_verified&is_active=eq.true&order=name.asc").catch(error=>{console.warn("Новая схема географии пока не применена; используем совместимый набор:",error);return readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=name.asc");}),
-      readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
+      readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник марок автомобилей пока недоступен; используем встроенный список:",error);return [];}),
+      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен; используем встроенный список:",error);return [];}),
       readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
       readMarketCatalog("electronics_models","select=brand_slug,device_type,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей электроники пока недоступен:",error);return [] ;}),
       readMarketCatalog("clothing_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов одежды пока недоступен:",error);return []; }),
@@ -127,8 +133,8 @@ async function loadMarketCatalogs(){
     fillListingRegionOptions(document.querySelector("#listingRegion"));
     refreshListingLocationOptions();
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
-    window.POKUPAI_VEHICLE_MAKES=makeRows;
-    marketVehicleModels=modelRows;
+    window.POKUPAI_VEHICLE_MAKES=makeRows.length?makeRows:DEFAULT_VEHICLE_MAKES;
+    marketVehicleModels=modelRows.length?modelRows:DEFAULT_VEHICLE_MODELS;
     marketElectronicsBrands=electronicsBrandRows;
     marketElectronicsModels=electronicsModelRows;
     marketClothingBrands=clothingBrandRows;
