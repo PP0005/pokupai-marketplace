@@ -163,9 +163,15 @@ function fillVehicleModelOptions(select,makeName){
   if(current)select.value=current;
 }
 function fillVehicleMakeOptions(select){
+  if(!select)return;
   const current=select.value;
+  const makes=Array.isArray(window.POKUPAI_VEHICLE_MAKES)&&window.POKUPAI_VEHICLE_MAKES.length
+    ?window.POKUPAI_VEHICLE_MAKES:DEFAULT_VEHICLE_MAKES;
+  window.POKUPAI_VEHICLE_MAKES=makes;
   select.replaceChildren(new Option("Любая марка",""));
-  (window.POKUPAI_VEHICLE_MAKES||[]).forEach(make=>select.add(new Option(make.name,make.name)));
+  makes.forEach(make=>{
+    if(make&&make.name)select.add(new Option(make.name,make.name));
+  });
   if(current)select.value=current;
 }
 
