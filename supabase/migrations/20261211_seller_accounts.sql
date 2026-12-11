@@ -10,6 +10,11 @@ create index if not exists listings_seller_created_idx
 alter table public.listings enable row level security;
 
 drop policy if exists "Sellers can read own listings" on public.listings;
+drop policy if exists "Authenticated can read published listings" on public.listings;
+create policy "Authenticated can read published listings"
+on public.listings for select to authenticated
+using (status = 'published');
+
 create policy "Sellers can read own listings"
 on public.listings for select to authenticated
 using (seller_id = auth.uid());
