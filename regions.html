@@ -43,7 +43,7 @@ function makeRegionCard(region,districts){
  const top=document.createElement("div");top.className="region-card-top";
  const symbol=document.createElement("span");symbol.className="region-symbol";symbol.textContent=symbols[region.name]||"⌖";
  const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=region.name;
- const description=document.createElement("p");description.textContent=districts.length+" районов";
+ const description=document.createElement("p");const special=districts.filter(item=>item.code==="BY-MI-MINSK-D"||item.code==="BY-MI-ZHODINO-D");const realDistrictCount=districts.length-special.length;description.textContent=realDistrictCount+" районов"+(special.length?" · "+special.length+" города отдельно":"");
  heading.append(title,description);top.append(symbol,heading);
  const select=document.createElement("select");select.setAttribute("aria-label","Район: "+region.name);
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Все районы области";select.append(placeholder);
