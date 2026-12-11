@@ -195,11 +195,13 @@ extra.addEventListener("click",e=>{
   const button=e.target.closest("[data-special]");
   if(button)notify("Подборка «"+button.dataset.special+"» появится после подключения объявлений.");
 });
-function search(term){
+function search(term,filters={}){
   document.querySelector("#searchInput").value=term||"";
   document.querySelector("#searchInput").focus();
-  if(term)document.querySelector("#categories").scrollIntoView({behavior:"smooth",block:"start"});
-  notify(term?`Запрос «${term}» подготовлен. Реальные результаты появятся после подключения базы объявлений.`:"Введите название товара или услуги.");
+  if(term||Object.keys(filters).length){
+    document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});
+    loadListings({...filters,q:term||""});
+  }else notify("Введите название товара или услуги.");
 }
 document.querySelectorAll("[data-region-search]").forEach(button=>button.addEventListener("click",()=>{
   const region=button.dataset.regionSearch;
@@ -207,17 +209,16 @@ document.querySelectorAll("[data-region-search]").forEach(button=>button.addEven
   const district=select?.value||"";
   const term=district||region;
   document.querySelector("#searchInput").value=term;
-  document.querySelector("#searchInput").focus();
   document.querySelector("#regions").scrollIntoView({behavior:"smooth",block:"start"});
-  notify(district?"Выбран поиск по району: "+district+". Реальные объявления появятся после подключения базы.":"Выбрана "+region+". Выберите район или продолжите поиск по области.");
+  search("",{region:region,district:district||undefined});
 }));
 document.querySelectorAll("[data-region-city]").forEach(button=>button.addEventListener("click",()=>{
   const city=button.dataset.regionCity;
   const citySelect=document.querySelector("#citySelect");
   if(citySelect){citySelect.value=city;}
   document.querySelector("#searchInput").value="";
-  notify("Выбран город: "+city+". Теперь можно уточнить запрос в строке поиска.");
-  document.querySelector(".hero").scrollIntoView({behavior:"smooth",block:"start"});
+  if(citySelect)citySelect.value=city;
+  search("",{city:city});
 }));
 document.querySelectorAll("[data-region-select]").forEach(select=>select.addEventListener("change",()=>{
   if(select.value)notify("Выбран район: "+select.value);
@@ -230,9 +231,6 @@ document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener(
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
   if(category)document.querySelector("#listingCategory").value=category;
-  if(location.hostname.endsWith("github.io")){
-    notify("Форма отправки объявлений работает на Netlify. Откройте сайт через Netlify.");
-  }
   listingDialog.showModal();
 }
 ["sellBtn","sellBtn2"].forEach(id=>{
@@ -244,16 +242,43 @@ listingDialog.addEventListener("click",event=>{
   if(event.target===listingDialog)listingDialog.close();
 });
 const listingForm=listingDialog.querySelector("form");
-listingForm.addEventListener("submit",event=>{
-  if(location.hostname.endsWith("github.io")){
-    event.preventDefault();
-    notify("Для приёма объявлений сайт должен быть открыт через Netlify.");
+listingForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const config=window.POKUPAI_CONFIG||{};
+  if(!config.supabaseUrl||!config.supabaseAnonKey){
+    notify("Форма готова. Для приёма объявлений нужно подключить базу данных Supabase.");
+    return;
   }
+  const submit=listingForm.querySelector('button[type="submit"]');
+  submit.disabled=true;submit.textContent="Отправляем…";
+  try{
+    const data=new FormData(listingForm);
+    const photo=data.get("photo");
+    let photoUrl=null;
+    if(photo&&photo.size){
+      if(photo.size>4*1024*1024)throw new Error("Фотография должна быть не больше 4 МБ.");
+      if(!["image/jpeg","image/png","image/webp"].includes(photo.type))throw new Error("Допустимы JPG, PNG и WebP.");
+      const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
+      const path="pending/"+crypto.randomUUID()+"."+ext;
+      const upload=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/listing-photos/"+path,{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":photo.type,"x-upsert":"false"},body:photo});
+      if(!upload.ok)throw new Error("Не удалось загрузить фото. Проверьте настройки хранилища.");
+      photoUrl=config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/listing-photos/"+path;
+    }
+    const listing={
+      title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,
+      description:String(data.get("description")).trim(),price:String(data.get("price")||"").trim()||null,
+      condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
+      city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
+      phone:String(data.get("phone")).trim(),photo_url:photoUrl,status:"pending"
+    };
+    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
+    if(!response.ok)throw new Error("Не удалось сохранить объявление. Проверьте настройки таблицы и политики доступа.");
+    listingForm.reset();listingDialog.close();
+    notify("Объявление отправлено на модерацию. Спасибо!");
+  }catch(error){notify(error.message||"Ошибка отправки объявления.");}
+  finally{submit.disabled=false;submit.innerHTML='Отправить на проверку <span>→</span>';}
 });
-if(new URLSearchParams(location.search).get("listing")==="sent"){
-  notify("Объявление отправлено на проверку. Спасибо!");
-  history.replaceState({}, "", location.pathname+"#featured");
-}
+
 const menuButton=document.querySelector("#menuBtn");
 const mainNav=document.querySelector("#mainNav");
 menuButton.addEventListener("click",()=>{
@@ -267,3 +292,39 @@ mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
   menuButton.setAttribute("aria-label","Открыть меню");
   mainNav.classList.remove("is-open");
 }));
+
+
+/* Supabase-backed public listings. The public feed never selects seller phone numbers. */
+function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function formatPrice(value){if(!value)return "Цена договорная";const n=Number(value);return Number.isFinite(n)?new Intl.NumberFormat("ru-BY").format(n)+" BYN":escapeText(value);}
+function renderListings(items,target=document.querySelector("#listingGrid")){
+  if(!target)return;
+  target.replaceChildren();
+  if(!items.length){const empty=document.createElement("div");empty.className="listing-empty";empty.textContent="Пока нет опубликованных объявлений по этому запросу. Попробуйте изменить поиск или вернитесь позже.";target.append(empty);return;}
+  items.forEach(item=>{
+    const card=document.createElement("article");card.className="listing-card";
+    const photo=document.createElement("div");photo.className="listing-photo";
+    if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
+    else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
+    const info=document.createElement("div");info.className="listing-info";
+    const price=document.createElement("div");price.className="listing-price";price.textContent=formatPrice(item.price);
+    const title=document.createElement("h3");title.textContent=item.title||"Объявление";
+    const meta=document.createElement("p");meta.textContent=[item.city,item.district,item.category].filter(Boolean).join(" · ");
+    info.append(price,title,meta);card.append(photo,info);target.append(card);
+  });
+}
+async function loadListings(filters={}){
+  const config=window.POKUPAI_CONFIG||{};
+  const target=document.querySelector("#listingGrid");
+  if(target){target.replaceChildren();const loading=document.createElement("div");loading.className="listing-empty";loading.textContent="Загружаем объявления…";target.append(loading);}
+  if(!config.supabaseUrl||!config.supabaseAnonKey){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent="Объявления появятся здесь после подключения базы данных. Публикация пока находится в подготовке.";target.append(note);}return;}
+  const params=new URLSearchParams({select:"id,title,category,description,price,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
+  if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
+  ["category","region","district","city","subcategory"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
+  try{
+    const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?"+params.toString(),{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+    if(!response.ok)throw new Error("Не удалось загрузить объявления.");
+    renderListings(await response.json(),target);
+  }catch(error){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent=error.message;target.append(note);}}
+}
+loadListings();
