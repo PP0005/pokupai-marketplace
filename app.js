@@ -250,7 +250,11 @@ function showCategory(categoryName){
     categoryView.hidden=true;
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
   });
-  fillCityOptions(categoryView.querySelector("#categoryCity"));\n  if(c[0]==="Электроника")fillCityOptions(categoryView.querySelector("#electronicsCity"));\n  const autoMakeSelect=categoryView.querySelector("#autoMake");\n  if(autoMakeSelect)fillVehicleMakeOptions(autoMakeSelect);\n  categoryView.scrollIntoView({behavior:"smooth",block:"start"});
+  fillCityOptions(categoryView.querySelector("#categoryCity"));
+  if(c[0]==="Электроника")fillCityOptions(categoryView.querySelector("#electronicsCity"));
+  const autoMakeSelect=categoryView.querySelector("#autoMake");
+  if(autoMakeSelect)fillVehicleMakeOptions(autoMakeSelect);
+  categoryView.scrollIntoView({behavior:"smooth",block:"start"});
 }
 if(!grid.children.length) categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
   <button class="category-card" type="button" data-category="${c[0]}" aria-label="Открыть категорию ${c[0]}">
@@ -515,4 +519,5 @@ if(Object.keys(initialFilters).length){
   if(searchInput)searchInput.value=initialFilters.district||initialFilters.city||initialFilters.region||"";
   loadListings(initialFilters);
   document.querySelector("#featured")?.scrollIntoView({behavior:"smooth",block:"start"});
-}else loadListings();\nloadMarketCatalogs();
+}else loadListings();
+loadMarketCatalogs();
