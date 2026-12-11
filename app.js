@@ -87,4 +87,16 @@ document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener(
   const button=document.getElementById(id);
   if(button)button.addEventListener("click",()=>notify("Регистрация и публикация объявлений появятся на следующем этапе."));
 });
-document.querySelector("#menuBtn").addEventListener("click",()=>notify("Разделы сайта: категории, поиск и размещение объявлений."));
+const menuButton=document.querySelector("#menuBtn");
+const mainNav=document.querySelector("#mainNav");
+menuButton.addEventListener("click",()=>{
+  const isOpen=menuButton.getAttribute("aria-expanded")==="true";
+  menuButton.setAttribute("aria-expanded",String(!isOpen));
+  menuButton.setAttribute("aria-label",isOpen?"Открыть меню":"Закрыть меню");
+  mainNav.classList.toggle("is-open",!isOpen);
+});
+mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+  menuButton.setAttribute("aria-expanded","false");
+  menuButton.setAttribute("aria-label","Открыть меню");
+  mainNav.classList.remove("is-open");
+}));
