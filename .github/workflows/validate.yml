@@ -17,9 +17,13 @@ jobs:
         run: |
           node --check app.js
           node --check backend-config.js
+          node --check listing.js
       - name: Check required backend files
         run: |
           test -s index.html
           test -s styles.css
           test -s supabase/schema.sql
           test -s SUPABASE-SETUP.md
+          test -s listing.html
+          test -s listing.js
+          test -s listing.css
