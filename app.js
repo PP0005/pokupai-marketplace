@@ -51,7 +51,7 @@ function showCategory(categoryName){
     <section class="auto-filter-panel" aria-label="Подбор автомобиля">
       <div class="auto-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Подберите автомобиль</h3><p>Укажите основные параметры, чтобы сузить выбор.</p></div><span class="auto-filter-badge">АВТО</span></div>
       <div class="auto-filter-grid">
-        <label>Марка<select id="autoMake"><option value="">Любая марка</option><option>BMW</option><option>Audi</option><option>Mercedes-Benz</option><option>Volkswagen</option><option> Opel</option><option>Toyota</option><option>Renault</option><option>Ford</option><option>Škoda</option><option>Volvo</option><option>Другие</option></select></label>
+        <label>Марка<select id="autoMake"><option value="">Любая марка</option><option>BMW</option><option>Audi</option><option>Mercedes-Benz</option><option>Volkswagen</option><option>Opel</option><option>Toyota</option><option>Renault</option><option>Ford</option><option>Škoda</option><option>Volvo</option><option>Другие</option></select></label>
         <label>Модель<input id="autoModel" type="text" placeholder="Например, 3 Series"></label>
         <label>Цена от, BYN<input id="autoPriceMin" type="number" min="0" placeholder="Любая"></label>
         <label>Цена до, BYN<input id="autoPriceMax" type="number" min="0" placeholder="Любая"></label>
@@ -61,7 +61,21 @@ function showCategory(categoryName){
         <label>Состояние<select id="autoCondition"><option value="">Любое</option><option>Новый</option><option>С пробегом</option><option>Не на ходу</option></select></label>
       </div>
       <button type="button" class="auto-filter-submit" id="autoFilterSubmit">Показать подходящие объявления <span>→</span></button>
-    </section>`: \"`}
+    </section>`:`${c[0]==="Недвижимость"?`
+    <section class="property-filter-panel" aria-label="Подбор недвижимости">
+      <div class="property-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Найдите свою недвижимость</h3><p>Настройте параметры и выберите подходящий вариант.</p></div><span class="property-filter-badge">ДОМ</span></div>
+      <div class="property-filter-grid">
+        <label>Тип сделки<select id="propertyDeal"><option value="">Любая сделка</option><option>Продажа</option><option>Долгосрочная аренда</option><option>Посуточная аренда</option></select></label>
+        <label>Тип недвижимости<select id="propertyType"><option value="">Любой тип</option><option>Квартира</option><option>Комната</option><option>Дом или коттедж</option><option>Дача</option><option>Земельный участок</option><option>Коммерческая недвижимость</option><option>Гараж или парковка</option></select></label>
+        <label>Цена от, BYN<input id="propertyPriceMin" type="number" min="0" placeholder="Любая"></label>
+        <label>Цена до, BYN<input id="propertyPriceMax" type="number" min="0" placeholder="Любая"></label>
+        <label>Количество комнат<select id="propertyRooms"><option value="">Не важно</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5 и более</option></select></label>
+        <label>Площадь от, м²<input id="propertyAreaMin" type="number" min="0" placeholder="Не важно"></label>
+        <label>Площадь до, м²<input id="propertyAreaMax" type="number" min="0" placeholder="Не важно"></label>
+        <label>Состояние<select id="propertyCondition"><option value="">Любое</option><option>Новостройка</option><option>Вторичное жильё</option><option>С ремонтом</option><option>Без ремонта</option></select></label>
+      </div>
+      <button type="button" class="property-filter-submit" id="propertyFilterSubmit">Найти недвижимость <span>→</span></button>
+    </section>`:``}`}
     <div class="category-subheading"><div><span class="eyebrow">НАВИГАЦИЯ ПО РАЗДЕЛУ</span><h3>Выберите подкатегорию</h3></div><span class="category-sub-count">${c[4].length} разделов</span></div>
     <div class="subcategory-list">${c[4].map(s=>`<button type="button" data-subcategory="${s}"><span>${s}</span><b>→</b></button>`).join("")}</div>
     <div class="category-result-panel" id="categoryResults">
@@ -78,6 +92,16 @@ function showCategory(categoryName){
   categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
     if(e.key==="Enter"&&e.target.value.trim())showSelection("Поиск: "+e.target.value.trim());
   });
+  if(c[0]==="Недвижимость"){
+    categoryView.querySelector("#propertyFilterSubmit").addEventListener("click",()=>{
+      const ids=["propertyDeal","propertyType","propertyPriceMin","propertyPriceMax","propertyRooms","propertyAreaMin","propertyAreaMax","propertyCondition"];
+      const values=ids.map(id=>{const el=categoryView.querySelector("#"+id);return [el.closest("label").firstChild.textContent.trim(),el.value];}).filter(item=>item[1]);
+      if(values.length){
+        result.innerHTML=`<div class="category-result-icon">⌂</div><div><h3>Параметры недвижимости выбраны</h3><p>${values.map(item=>item[0]+": "+item[1]).join(" · ")}. Реальные объявления подключим к базе на следующем этапе.</p></div>`;
+        result.scrollIntoView({behavior:"smooth",block:"center"});
+      }else notify("Выберите хотя бы один параметр для поиска недвижимости.");
+    });
+  }
   if(c[0]==="Автомобили"){
     categoryView.querySelector("#autoFilterSubmit").addEventListener("click",()=>{
       const values=[
