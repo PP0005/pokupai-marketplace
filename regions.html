@@ -85,7 +85,7 @@ async function loadRegions(){
      if(region)filters.region=region.name;
      filters.district=parent.name;
    }else if(parent?.location_type==="region")filters.region=parent.name;
-   else if(parent?.location_type==="country"&&place.administrative_subordination==="republican")filters.region=place.name;
+   else if(parent?.location_type==="country"&&place.administrative_subordination==="republican")delete filters.region;
    const typeLabel=place.location_type==="urban_settlement"?" — ПГТ":place.location_type==="agro_town"?" — агрогородок":"";
    const option=new Option(place.name+typeLabel,place.code);
    option.dataset.filters=JSON.stringify(filters);
