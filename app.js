@@ -432,6 +432,8 @@ function showListingDetails(item){
   const place=[item.city,item.district,item.region].filter(Boolean).join(" · ");
   const photo=item.photo_url&&/^https:\/\//i.test(item.photo_url)?'<img src="'+escapeText(item.photo_url)+'" alt="'+escapeText(item.title||"Фото объявления")+'">':'<div class="listing-page-no-photo">ПОКУПАЙ</div>';
   view.innerHTML='<button type="button" class="listing-back listing-inline-back">← Назад к объявлениям</button><div class="listing-page-content"><section class="listing-page-card"><div class="listing-page-gallery">'+photo+'</div><div class="listing-page-info"><div class="listing-page-price">'+formatPrice(item.price,item.price_note)+'</div><h1>'+escapeText(item.title||"Объявление")+'</h1><p class="listing-page-meta">'+escapeText([place,item.category,item.subcategory].filter(Boolean).join(" · "))+'</p><div class="listing-page-section"><h2>Описание</h2><p class="listing-page-description">'+escapeText(item.description||"Продавец не добавил описание.")+'</p></div>'+(attrs?'<div class="listing-page-section"><h2>Характеристики</h2><div class="listing-page-attributes">'+attrs+'</div></div>':'')+'<div class="listing-page-note">Связь с продавцом добавим следующим этапом.</div></div></section></div>';
+  const gallery=view.querySelector(".listing-page-gallery");
+  if(gallery&&item.photo_url&&/^https:\/\//i.test(item.photo_url))gallery.style.setProperty("--listing-photo-bg",'url("'+item.photo_url.replace(/["\\\n\r]/g,"\\  main.append(view);")+'")');
   main.append(view);
   view.querySelector(".listing-inline-back").addEventListener("click",()=>{
     view.remove();
