@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 <header class="topbar">
@@ -15,7 +15,7 @@
   <nav class="main-nav" id="mainNav" aria-label="Главная навигация">
     <a class="nav-link" href="#categories"><span class="nav-icon">▦</span>Категории</a>
     <a class="nav-link" href="#featured"><span class="nav-icon">◇</span>Объявления</a>
-    <a class="nav-link" href="#regions"><span class="nav-icon">⌖</span>Регионы</a>
+    <a class="nav-link" href="regions.html"><span class="nav-icon">⌖</span>Регионы</a>
     <a class="nav-link" href="#how"><span class="nav-icon">ⓘ</span>Как это работает</a>
   </nav>
   <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn"><span>＋</span> Подать объявление</button></div>
@@ -72,18 +72,7 @@
   <div class="extra-categories" id="allCategories"></div>
 </section>
 <section class="category-view" id="categoryView" hidden aria-live="polite"></section>
-<section class="regions-section" id="regions">
-  <div class="section-heading"><div><div class="eyebrow">ПОИСК РЯДОМ</div><h2>Навигация по регионам Беларуси</h2><p class="section-lead">Выберите область и район, чтобы искать объявления поблизости.</p></div></div>
-  <div class="regions-grid">
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">М</span><div><h3>Минская область</h3><p>Минск и населённые пункты области</p></div></div><select data-region-select="Минская область" aria-label="Район Минской области"><option value="">Выберите район</option><option>Минский район</option><option>Борисовский район</option><option>Молодечненский район</option><option>Солигорский район</option><option>Слуцкий район</option><option>Несвижский район</option><option>Логойский район</option></select><button type="button" data-region-search="Минская область">Искать в области <span>→</span></button></article>
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">Б</span><div><h3>Брестская область</h3><p>Брест, города и районы области</p></div></div><select data-region-select="Брестская область" aria-label="Район Брестской области"><option value="">Выберите район</option><option>Брестский район</option><option>Барановичский район</option><option>Пинский район</option><option>Кобринский район</option><option>Лунинецкий район</option><option>Ивановский район</option></select><button type="button" data-region-search="Брестская область">Искать в области <span>→</span></button></article>
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">М</span><div><h3>Могилёвская область</h3><p>Могилёв, Бобруйск и районы</p></div></div><select data-region-select="Могилёвская область" aria-label="Район Могилёвской области"><option value="">Выберите район</option><option>Могилёвский район</option><option>Бобруйский район</option><option>Осиповичский район</option><option>Горецкий район</option><option>Кричевский район</option><option>Шкловский район</option></select><button type="button" data-region-search="Могилёвская область">Искать в области <span>→</span></button></article>
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">Г</span><div><h3>Гродненская область</h3><p>Гродно, Лида и районы области</p></div></div><select data-region-select="Гродненская область" aria-label="Район Гродненской области"><option value="">Выберите район</option><option>Гродненский район</option><option>Лидский район</option><option>Волковысский район</option><option>Слонимский район</option><option>Ошмянский район</option><option>Сморгонский район</option></select><button type="button" data-region-search="Гродненская область">Искать в области <span>→</span></button></article>
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">В</span><div><h3>Витебская область</h3><p>Витебск, Орша, Полоцк и районы</p></div></div><select data-region-select="Витебская область" aria-label="Район Витебской области"><option value="">Выберите район</option><option>Витебский район</option><option>Оршанский район</option><option>Полоцкий район</option><option>Глубокский район</option><option>Лепельский район</option><option>Поставский район</option></select><button type="button" data-region-search="Витебская область">Искать в области <span>→</span></button></article>
-    <article class="region-card"><div class="region-card-top"><span class="region-symbol">Г</span><div><h3>Гомельская область</h3><p>Гомель, Мозырь и районы области</p></div></div><select data-region-select="Гомельская область" aria-label="Район Гомельской области"><option value="">Выберите район</option><option>Гомельский район</option><option>Жлобинский район</option><option>Мозырский район</option><option>Речицкий район</option><option>Светлогорский район</option><option>Калинковичский район</option></select><button type="button" data-region-search="Гомельская область">Искать в области <span>→</span></button></article>
-  </div>
-  <div class="region-city-links"><span>Крупные города:</span><button type="button" data-region-city="Минск">Минск</button><button type="button" data-region-city="Брест">Брест</button><button type="button" data-region-city="Витебск">Витебск</button><button type="button" data-region-city="Гомель">Гомель</button><button type="button" data-region-city="Гродно">Гродно</button><button type="button" data-region-city="Могилёв">Могилёв</button></div>
-</section>
+
 <section class="promo-strip" id="how"><div class="promo-icon">✳</div><div><b>Есть что предложить?</b><p>Разместите объявление и найдите покупателя.</p></div><button id="sellBtn2">Подать объявление <span>→</span></button></section>
 <section class="special-section" id="specialOffers">
   <div class="section-heading"><div><div class="eyebrow">ОСОБЫЕ ПРЕДЛОЖЕНИЯ</div><h2>Можно найти по-разному</h2><p class="section-lead">Не только купить — иногда можно получить бесплатно или обменять.</p></div></div>
@@ -145,5 +134,5 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="backend-config.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body></html>
