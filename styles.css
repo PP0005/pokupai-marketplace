@@ -507,7 +507,7 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
 .extra-filter-submit:hover{background:#12583f}
 .extra-filter-submit span{font-size:19px}
 @media(max-width:900px){.regions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.extra-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.regions-section{padding:42px 16px}.regions-grid{grid-template-columns:1fr;gap:11px}.region-card{padding:16px}.region-city-links{gap:7px;padding:13px}.region-city-links>span{width:100%}.region-city-links button{font-size:11px;padding:7px 10px}.extra-filter-panel{margin:20px 0 26px;padding:17px;border-radius:16px}.extra-filter-heading h3{font-size:19px}.extra-filter-heading p{font-size:11px}.extra-filter-grid{gap:10px}.extra-filter-grid label{font-size:11px}.extra-filter-grid input,.extra-filter-grid select{height:42px;padding:0 9px;font-size:12px}.extra-filter-submit{width:100%;font-size:12px;padding:0 12px}}
+@media(max-width:560px){.regions-section{padding:42px 16px}.regions-grid{grid-template-columns:1fr;gap:11px}.region-card{padding:16px}.region-city-links{gap:7px;padding:13px}.region-city-links>span,.region-city-links>label{width:100%}.region-city-links select{max-width:none;flex-basis:100%}.region-city-links button{font-size:11px;padding:9px 12px}.extra-filter-panel{margin:20px 0 26px;padding:17px;border-radius:16px}.extra-filter-heading h3{font-size:19px}.extra-filter-heading p{font-size:11px}.extra-filter-grid{gap:10px}.extra-filter-grid label{font-size:11px}.extra-filter-grid input,.extra-filter-grid select{height:42px;padding:0 9px;font-size:12px}.extra-filter-submit{width:100%;font-size:12px;padding:0 12px}}
 
 
 /* Listing submission dialog */
