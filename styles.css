@@ -537,3 +537,8 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
 .listing-photo-empty{display:flex;align-items:center;justify-content:center;background:#edf3ee;color:#8aa091;font-weight:800;letter-spacing:.16em}
 .listing-empty{grid-column:1/-1;padding:30px 20px;border:1px dashed #d5e2d8;border-radius:14px;color:#718177;background:#f8fbf8;text-align:center;font-size:14px;line-height:1.6}
 .listing-form button:disabled{opacity:.65;cursor:wait}
+
+/* Seller listing cards and category query results */
+.category-listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:18px 0}
+.category-listing-grid .listing-card{min-width:0}
+.category-listing-grid .listing-photo{height:170px}
