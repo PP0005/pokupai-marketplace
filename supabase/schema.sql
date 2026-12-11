@@ -6,6 +6,7 @@ create table if not exists public.listings (
   title text not null check (char_length(title) between 4 and 100),
   category text not null,
   subcategory text,
+  offer_type text not null default 'sale' check (offer_type in ('sale','free','swap','urgent')),
   description text not null check (char_length(description) between 10 and 3000),
   price numeric(12,2),
   price_note text,
@@ -23,6 +24,7 @@ create table if not exists public.listings (
 create index if not exists listings_public_created_idx on public.listings(status, created_at desc);
 create index if not exists listings_region_city_idx on public.listings(region, district, city);
 create index if not exists listings_category_idx on public.listings(category);
+create index if not exists listings_offer_type_idx on public.listings(offer_type);
 
 alter table public.listings enable row level security;
 
