@@ -106,6 +106,9 @@ async function loadMarketCatalogs(){
     marketDistricts=locationRows.filter(item=>item.location_type==="district").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     marketCities=locationRows.filter(item=>item.location_type==="city").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     fillCityOptions(document.querySelector("#citySelect"));
+    const initialCity=initialFilters.city||"";
+    const cityFilter=document.querySelector("#citySelect");
+    if(cityFilter&&initialCity)cityFilter.value=initialCity;
     fillListingRegionOptions(document.querySelector("#listingRegion"));
     refreshListingLocationOptions();
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
@@ -471,7 +474,11 @@ document.querySelectorAll("[data-region-select]").forEach(select=>select.addEven
   if(select.value){document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});loadListings({region:select.dataset.regionSelect,district:select.value});}
 }));
 document.querySelector("#searchForm").addEventListener("submit",e=>{
-  e.preventDefault();const city=document.querySelector("#citySelect").value;search(document.querySelector("#searchInput").value.trim(),city?{city}:{});
+  e.preventDefault();
+  const city=document.querySelector("#citySelect").value;
+  const locationFilters={...initialFilters};
+  if(city)locationFilters.city=city;
+  search(document.querySelector("#searchInput").value.trim(),locationFilters);
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
 const loginButton=document.querySelector("#loginBtn");
