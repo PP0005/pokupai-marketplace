@@ -84,11 +84,11 @@ from (values
 where city.code=mapping.city_code
   and city.location_type='city';
 
--- Старые технические узлы оставляем в базе для безопасной совместимости,
--- но исключаем из выбора новых объявлений и подсчёта районов.
+-- Старый технический узел Жодино оставляем для ссылочной совместимости, но отключаем.
+-- BY-MI-MINSK-D — настоящий Минский район; его не отключаем.
 update public.market_locations
 set is_active=false
-where code in ('BY-MI-MINSK-D','BY-MI-ZHODINO-D');
+where code='BY-MI-ZHODINO-D';
 
 create index if not exists market_locations_parent_active_idx
   on public.market_locations(parent_code,is_active,sort_order);
