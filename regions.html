@@ -23,9 +23,9 @@
 <button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <main><section class="regions-section" id="regions">
-<div class="section-heading"><div><div class="eyebrow">ПОИСК РЯДОМ</div><h2>Навигация по регионам Беларуси</h2><p class="section-lead">Выберите область и район, чтобы искать объявления поблизости.</p></div></div>
+<div class="section-heading"><div><div class="eyebrow">ПОИСК РЯДОМ</div><h2>Навигация по регионам Беларуси</h2><p class="section-lead">Выберите область, район или населённый пункт. Для городов областного подчинения район не требуется.</p></div></div>
 <div class="regions-grid" id="regionsGrid" aria-live="polite"><p class="section-lead">Загружаем области и районы…</p></div>
-<div class="region-city-links" id="regionCityLinks"><span>Крупные города:</span></div>
+<div class="region-city-links" id="regionCityLinks"><label for="settlementSelect">Город, ПГТ или агрогородок:</label><select id="settlementSelect"><option value="">Выберите населённый пункт</option></select><button type="button" id="settlementGo" disabled>Найти объявления →</button></div>
 <p class="section-lead" id="regionsStatus" role="status"></p>
 </section></main>
 <footer><a class="brand" href="index.html"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
@@ -35,7 +35,11 @@ const menuButton=document.querySelector("#menuBtn"),mainNav=document.querySelect
 menuButton.addEventListener("click",()=>{const open=menuButton.getAttribute("aria-expanded")==="true";menuButton.setAttribute("aria-expanded",String(!open));menuButton.setAttribute("aria-label",open?"Открыть меню":"Закрыть меню");mainNav.classList.toggle("is-open",!open);});
 const grid=document.querySelector("#regionsGrid");
 const status=document.querySelector("#regionsStatus");
-const cityLinks=document.querySelector("#regionCityLinks");
+const settlementSelect=document.querySelector("#settlementSelect");
+const settlementGo=document.querySelector("#settlementGo");
+let settlementFilters={};
+settlementGo.addEventListener("click",()=>{if(settlementSelect.value)goToListings(settlementFilters);});
+settlementSelect.addEventListener("change",()=>{settlementGo.disabled=!settlementSelect.value;});
 const symbols={"Брестская область":"Б","Витебская область":"В","Гомельская область":"Г","Гродненская область":"Г","Минская область":"М","Могилёвская область":"М"};
 function goToListings(filters){const params=new URLSearchParams();Object.entries(filters).forEach(([key,value])=>{if(value)params.set(key,value);});location.href="index.html?"+params.toString()+"#featured";}
 function makeRegionCard(region,districts){
@@ -43,7 +47,7 @@ function makeRegionCard(region,districts){
  const top=document.createElement("div");top.className="region-card-top";
  const symbol=document.createElement("span");symbol.className="region-symbol";symbol.textContent=symbols[region.name]||"⌖";
  const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=region.name;
- const description=document.createElement("p");const special=districts.filter(item=>item.code==="BY-MI-MINSK-D"||item.code==="BY-MI-ZHODINO-D");const realDistrictCount=districts.length-special.length;description.textContent=realDistrictCount+" районов"+(special.length?" · "+special.length+" города отдельно":"");
+ const description=document.createElement("p");const special=districts.filter(item=>item.code==="BY-MI-MINSK-D"||item.code==="BY-MI-ZHODINO-D");const realDistrictCount=districts.length-special.length;description.textContent=districts.length+" районов";
  heading.append(title,description);top.append(symbol,heading);
  const select=document.createElement("select");select.setAttribute("aria-label","Район: "+region.name);
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Все районы области";select.append(placeholder);
@@ -57,18 +61,33 @@ function makeRegionCard(region,districts){
 async function loadRegions(){
  const config=window.POKUPAI_CONFIG||{};
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error("Не настроено подключение к справочнику.");
- const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=sort_order.asc";
+ const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order,administrative_subordination&is_active=eq.true&order=sort_order.asc";
  const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
  if(!response.ok)throw new Error("Не удалось загрузить справочник регионов.");
  const rows=await response.json();
  const regions=rows.filter(row=>row.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
  const districts=rows.filter(row=>row.location_type==="district");
- const cities=rows.filter(row=>row.location_type==="city");
+ const settlements=rows.filter(row=>["city","urban_settlement","agro_town"].includes(row.location_type));
  if(!regions.length)throw new Error("В справочнике пока нет областей.");
  grid.replaceChildren();
  regions.forEach(region=>grid.append(makeRegionCard(region,districts.filter(d=>d.parent_code===region.code).sort((a,b)=>a.name.localeCompare(b.name,"ru")))));
- cityLinks.replaceChildren();const label=document.createElement("span");label.textContent="Населённые пункты:";cityLinks.append(label);
- cities.sort((a,b)=>a.name.localeCompare(b.name,"ru")).forEach(city=>{const button=document.createElement("button");button.type="button";button.textContent=city.name;button.addEventListener("click",()=>goToListings({city:city.name}));cityLinks.append(button);});
+ settlementSelect.replaceChildren(new Option("Выберите населённый пункт",""));
+ const byCode=new Map(rows.map(row=>[row.code,row]));
+ settlements.sort((a,b)=>a.name.localeCompare(b.name,"ru")).forEach(place=>{
+   const parent=byCode.get(place.parent_code);
+   let filters={city:place.name};
+   if(parent?.location_type==="district"){
+     const region=byCode.get(parent.parent_code);
+     if(region)filters.region=region.name;
+     filters.district=parent.name;
+   }else if(parent?.location_type==="region")filters.region=parent.name;
+   else if(parent?.location_type==="country"&&place.administrative_subordination==="republican")filters.region=place.name;
+   const typeLabel=place.location_type==="urban_settlement"?" — ПГТ":place.location_type==="agro_town"?" — агрогородок":"";
+   const option=new Option(place.name+typeLabel,place.code);
+   option.dataset.filters=JSON.stringify(filters);
+   settlementSelect.add(option);
+ });
+ settlementSelect.addEventListener("change",()=>{const option=settlementSelect.selectedOptions[0];settlementFilters=option?.dataset.filters?JSON.parse(option.dataset.filters):{};});
  status.textContent="";
 }
 loadRegions().catch(error=>{console.error(error);grid.replaceChildren();status.textContent=error.message+" Обновите страницу позже.";});
