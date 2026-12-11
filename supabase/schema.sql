@@ -25,6 +25,9 @@ create index if not exists listings_public_created_idx on public.listings(status
 create index if not exists listings_region_city_idx on public.listings(region, district, city);
 create index if not exists listings_category_idx on public.listings(category);
 alter table public.listings add column if not exists offer_type text not null default 'sale';
+alter table public.listings alter column price type numeric(12,2)
+using case when price is null or trim(price::text) = '' then null
+else nullif(regexp_replace(price::text, '[^0-9.]', '', 'g'), '')::numeric end;
 alter table public.listings drop constraint if exists listings_offer_type_check;
 alter table public.listings add constraint listings_offer_type_check check (offer_type in ('sale','free','swap','discount','urgent'));
 create index if not exists listings_offer_type_idx on public.listings(offer_type);
