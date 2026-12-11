@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>ПОКУПАЙ — Находи. Покупай. Продавай.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a>
+  <nav class="main-nav"><a href="#categories">Категории</a><a href="#how">Как это работает</a></nav>
+  <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn">＋ Разместить объявление</button></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span></span> ОБЪЯВЛЕНИЯ ПО ВСЕЙ БЕЛАРУСИ</div>
+    <h1>Хорошие вещи<br>находят <em>своих.</em></h1>
+    <p class="hero-sub">Покупай нужное. Продавай лишнее. Открывай возможности рядом.</p>
+    <form class="search" id="searchForm"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Что хотите найти?" aria-label="Поиск объявлений"><select id="citySelect" aria-label="Город"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select><button type="submit">Найти</button></form>
+    <div class="quick-links"><span>Популярное:</span><button data-search="iPhone">iPhone</button><button data-search="квартира">квартиры</button><button data-search="велосипед">велосипеды</button><button data-search="диван">диваны</button></div>
+  </div>
+  <div class="hero-art">
+    <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-card card-back"><span>НОВАЯ ИСТОРИЯ</span><b>вещей<br>и людей</b><i>✳</i></div>
+    <div class="art-card card-front"><div class="bag">🛍️</div><div class="card-caption"><b>Нашёл — твоё!</b><span>Покупки с удовольствием</span></div></div>
+    <div class="floating-tag tag-top">✦ Выгодные находки</div><div class="floating-tag tag-bottom">♥ Рядом с тобой</div>
+  </div>
+</section>
+<section class="category-section" id="categories">
+  <div class="section-heading"><div><div class="eyebrow">ВЫБИРАЙ СВОЁ</div><h2>Что ищем сегодня?</h2></div><a href="#allCategories" class="all-link">Все категории <span>↗</span></a></div>
+  <div class="category-grid" id="categoryGrid"></div>
+  <div class="extra-categories" id="allCategories"></div>
+</section>
+<section class="promo-strip" id="how"><div class="promo-icon">✳</div><div><b>Есть что предложить?</b><p>Разместите объявление и найдите покупателя.</p></div><button id="sellBtn2">Подать объявление <span>→</span></button></section>
+<section class="popular-section"><div class="section-heading"><div><div class="eyebrow">НАЧНИТЕ С ЭТОГО</div><h2>Популярные запросы</h2></div></div><div class="popular-tags"><button>Смартфоны</button><button>Аренда квартир</button><button>Детские коляски</button><button>Шины и диски</button><button>Ноутбуки</button><button>Диваны</button><button>Работа в Минске</button><button>Велосипеды</button></div></section>
+</main>
+<footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
