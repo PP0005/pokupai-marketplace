@@ -174,8 +174,6 @@ function showCategory(categoryName){
         const filters={category:c[0],attributes:{}};
         const map={"Тип сделки":"deal","Тип недвижимости":"property_type","Количество комнат":"rooms","Состояние":"renovation"};
         values.forEach(item=>{if(map[item[0]])filters.attributes[map[item[0]]]=item[1];});
-        const areaMin=values.find(item=>item[0]==="Площадь от, м²"),areaMax=values.find(item=>item[0]==="Площадь до, м²");
-        if(areaMin)filters.attributes.area=areaMin[1];
         const min=values.find(item=>item[0]==="Цена от, BYN"),max=values.find(item=>item[0]==="Цена до, BYN");
         if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
         result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
