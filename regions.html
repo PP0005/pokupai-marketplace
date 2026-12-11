@@ -47,7 +47,7 @@ function makeRegionCard(region,districts){
  const top=document.createElement("div");top.className="region-card-top";
  const symbol=document.createElement("span");symbol.className="region-symbol";symbol.textContent=symbols[region.name]||"⌖";
  const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=region.name;
- const description=document.createElement("p");const special=districts.filter(item=>item.code==="BY-MI-MINSK-D"||item.code==="BY-MI-ZHODINO-D");const realDistrictCount=districts.length-special.length;description.textContent=districts.length+" районов";
+ const description=document.createElement("p");description.textContent=districts.length+" районов";
  heading.append(title,description);top.append(symbol,heading);
  const select=document.createElement("select");select.setAttribute("aria-label","Район: "+region.name);
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Все районы области";select.append(placeholder);
@@ -70,7 +70,7 @@ async function loadRegions(){
  if(!response.ok)throw new Error("Не удалось загрузить справочник регионов.");
  const rows=await response.json();
  const regions=rows.filter(row=>row.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
- const districts=rows.filter(row=>row.location_type==="district"&&!["BY-MI-MINSK-D","BY-MI-ZHODINO-D"].includes(row.code));
+ const districts=rows.filter(row=>row.location_type==="district"&&row.code!=="BY-MI-ZHODINO-D");
  const settlements=rows.filter(row=>["city","urban_settlement","agro_town"].includes(row.location_type));
  if(!regions.length)throw new Error("В справочнике пока нет областей.");
  grid.replaceChildren();
