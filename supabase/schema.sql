@@ -59,6 +59,16 @@ on storage.objects for insert to anon
 with check (bucket_id = 'listing-photos' and (storage.foldername(name))[1] = 'pending');
 
 -- SQL grants are required in addition to RLS policies.
+-- Remove earlier table-wide SELECT grants so seller contact details cannot be read via REST.
 grant usage on schema public to anon;
-grant select, insert on public.listings to anon;
+revoke select, insert on public.listings from anon;
+revoke select (contact_name, phone) on public.listings from anon;
+grant select (
+  id, title, category, subcategory, offer_type, description, price, price_note,
+  condition, region, district, city, photo_url, status, created_at
+) on public.listings to anon;
+grant insert (
+  title, category, subcategory, offer_type, description, price, price_note,
+  condition, region, district, city, contact_name, phone, photo_url, status
+) on public.listings to anon;
 grant select, insert on storage.objects to anon;
