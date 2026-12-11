@@ -71,6 +71,7 @@ async function loadMarketCatalogs(){
     }
     marketCities=locationRows;
     fillCityOptions(document.querySelector("#citySelect"));
+     fillListingCityOptions(document.querySelector("#listingCity"));
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
     window.POKUPAI_VEHICLE_MAKES=makeRows;
     marketVehicleModels=modelRows;
@@ -78,6 +79,7 @@ async function loadMarketCatalogs(){
     marketElectronicsModels=electronicsModelRows;
     marketClothingBrands=clothingBrandRows;
     marketClothingSizes=clothingSizeRows;
+     refreshListingAttributeOptions();
     const electronicsBrandSelect=document.querySelector("#electronicsBrand");
     if(electronicsBrandSelect)fillElectronicsBrandOptions(electronicsBrandSelect);
     const electronicsModelSelect=document.querySelector("#electronicsModel");
