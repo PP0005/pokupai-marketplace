@@ -12,9 +12,9 @@ create table if not exists public.listings (
   condition text,
   region text not null,
   district text,
-  city text not null,
-  contact_name text not null,
-  phone text not null,
+  city text not null check (char_length(city) between 2 and 80),
+  contact_name text not null check (char_length(contact_name) between 2 and 60),
+  phone text not null check (char_length(phone) between 6 and 30),
   photo_url text,
   status text not null default 'pending' check (status in ('pending','published','rejected')),
   created_at timestamptz not null default now()
@@ -49,3 +49,8 @@ drop policy if exists "Visitors can upload listing photos" on storage.objects;
 create policy "Visitors can upload listing photos"
 on storage.objects for insert to anon
 with check (bucket_id = 'listing-photos' and (storage.foldername(name))[1] = 'pending');
+
+-- SQL grants are required in addition to RLS policies.
+grant usage on schema public to anon;
+grant select, insert on public.listings to anon;
+grant select, insert on storage.objects to anon;
