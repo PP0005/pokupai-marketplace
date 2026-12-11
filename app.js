@@ -58,7 +58,7 @@ function showCategory(categoryName){
         <label>Год от<select id="autoYear"><option value="">Любой год</option>${Array.from({length:35},(_,i)=>2026-i).map(y=>`<option>${y}</option>`).join("")}</select></label>
         <label>Тип топлива<select id="autoFuel"><option value="">Любое</option><option>Бензин</option><option>Дизель</option><option>Гибрид</option><option>Электро</option><option>Газ</option></select></label>
         <label>Коробка передач<select id="autoGear"><option value="">Любая</option><option>Механика</option><option>Автомат</option><option>Робот</option><option>Вариатор</option></select></label>
-        <label>Состояние<select id="autoCondition"><option value="">Любое</option><option>Новый</option><option>С пробегом</option><option>Не на ходу</option></select></label>
+        <label>Состояние<select id="autoCondition"><option value="">Любое</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
       </div>
       <button type="button" class="auto-filter-submit" id="autoFilterSubmit">Показать подходящие объявления <span>→</span></button>
     </section>`:`${c[0]==="Недвижимость"?`
@@ -349,7 +349,7 @@ listingForm.addEventListener("submit",async event=>{
       description:String(data.get("description")).trim(),price:(/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?Number(String(data.get("price")).trim().replace(/\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?String(data.get("price")).trim():null),
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
-      phone:String(data.get("phone")).trim(),photo_url:photoUrl,attributes,status:"pending"
+      phone:String(data.get("phone")).trim(),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
     };
     const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
     if(!response.ok)throw new Error("Не удалось сохранить объявление. Проверьте настройки таблицы и политики доступа.");
