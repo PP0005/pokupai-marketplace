@@ -318,11 +318,20 @@ function renderListingAttributes(category){
 const listingCategory=document.querySelector("#listingCategory");
 listingCategory.addEventListener("change",()=>renderListingAttributes(listingCategory.value));
 
+const listingSubmitStatus=document.createElement("div");
+listingSubmitStatus.setAttribute("role","status");
+listingSubmitStatus.hidden=true;
+listingSubmitStatus.style.cssText="margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff3e8;color:#8a4b16;font-size:13px;line-height:1.45";
+listingForm.querySelector(".listing-form-foot").insertAdjacentElement("beforebegin",listingSubmitStatus);
+
 listingForm.addEventListener("submit",async event=>{
   event.preventDefault();
+  listingSubmitStatus.hidden=true;
+  listingSubmitStatus.textContent="";
   const config=window.POKUPAI_CONFIG||{};
   if(!config.supabaseUrl||!config.supabaseAnonKey){
-    notify("Форма готова. Для приёма объявлений нужно подключить базу данных Supabase.");
+    listingSubmitStatus.textContent="Не настроено подключение к базе данных. Обновите страницу и попробуйте ещё раз.";
+    listingSubmitStatus.hidden=false;
     return;
   }
   const submit=listingForm.querySelector('button[type="submit"]');
@@ -337,24 +346,39 @@ listingForm.addEventListener("submit",async event=>{
       const ext=photo.type==="image/png"?"png":photo.type==="image/webp"?"webp":"jpg";
       const path="pending/"+crypto.randomUUID()+"."+ext;
       const upload=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/listing-photos/"+path,{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":photo.type,"x-upsert":"false"},body:photo});
-      if(!upload.ok)throw new Error("Не удалось загрузить фото. Проверьте настройки хранилища.");
+      if(!upload.ok){
+        const detail=await upload.text();
+        throw new Error("Ошибка загрузки фотографии ("+upload.status+"): "+(detail||"проверьте права хранилища").slice(0,240));
+      }
       photoUrl=config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/listing-photos/"+path;
     }
     const attributes={};
     listingForm.querySelectorAll("[data-listing-attribute]").forEach(field=>{if(String(field.value).trim())attributes[field.dataset.listingAttribute]=field.type==="number"?Number(field.value):String(field.value).trim();});
+    const rawPrice=String(data.get("price")||"").trim();
+    const numericPrice=/^\d+(?:[.,]\d{1,2})?$/.test(rawPrice.replace(/\s/g,""));
     const listing={
       title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,offer_type:data.get("offer_type")||"sale",
-      description:String(data.get("description")).trim(),price:(/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?Number(String(data.get("price")).trim().replace(/\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?String(data.get("price")).trim():null),
+      description:String(data.get("description")).trim(),price:numericPrice?Number(rawPrice.replace(/\s/g,"").replace(",",".")):null,price_note:rawPrice&&!numericPrice?rawPrice:null,
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
       phone:String(data.get("phone")).trim(),photo_url:photoUrl,attributes:{...attributes,...(data.get("condition")?{condition:data.get("condition")}:{})},status:"pending"
     };
     const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
-    if(!response.ok)throw new Error("Не удалось сохранить объявление. Проверьте настройки таблицы и политики доступа.");
-    listingForm.reset();listingDialog.close();
+    if(!response.ok){
+      const detail=await response.text();
+      throw new Error("Ошибка сохранения ("+response.status+"): "+(detail||"проверьте настройки таблицы и доступ").slice(0,300));
+    }
+    listingForm.reset();
+    listingSubmitStatus.hidden=true;
+    listingDialog.close();
     notify("Объявление отправлено на модерацию. Спасибо!");
-  }catch(error){notify(error.message||"Ошибка отправки объявления.");}
-  finally{submit.disabled=false;submit.innerHTML='Отправить на проверку <span>→</span>';}
+  }catch(error){
+    listingSubmitStatus.textContent=error.message||"Не удалось отправить объявление. Попробуйте ещё раз.";
+    listingSubmitStatus.hidden=false;
+  }finally{
+    submit.disabled=false;
+    submit.innerHTML='Отправить на проверку <span>→</span>';
+  }
 });
 
 const menuButton=document.querySelector("#menuBtn");
