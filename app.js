@@ -115,6 +115,10 @@ async function loadMarketCatalogs(){
       readMarketCatalog("clothing_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов одежды пока недоступен:",error);return []; }),
       readMarketCatalog("clothing_sizes","select=size_group,size,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник размеров одежды пока недоступен:",error);return []; })
     ]);
+    // Марки и модели назначаем сразу: ошибки географии или других справочников
+    // не должны оставлять автомобильные фильтры пустыми.
+    window.POKUPAI_VEHICLE_MAKES=makeRows.length?makeRows:DEFAULT_VEHICLE_MAKES;
+    marketVehicleModels=modelRows.length?modelRows:DEFAULT_VEHICLE_MODELS;
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
         const old=categories.find(item=>item[0]===row.name)||[];
@@ -133,8 +137,6 @@ async function loadMarketCatalogs(){
     fillListingRegionOptions(document.querySelector("#listingRegion"));
     refreshListingLocationOptions();
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
-    window.POKUPAI_VEHICLE_MAKES=makeRows.length?makeRows:DEFAULT_VEHICLE_MAKES;
-    marketVehicleModels=modelRows.length?modelRows:DEFAULT_VEHICLE_MODELS;
     marketElectronicsBrands=electronicsBrandRows;
     marketElectronicsModels=electronicsModelRows;
     marketClothingBrands=clothingBrandRows;
