@@ -17,6 +17,7 @@ create table if not exists public.listings (
   contact_name text not null check (char_length(contact_name) between 2 and 60),
   phone text not null check (char_length(phone) between 6 and 30),
   photo_url text,
+  attributes jsonb not null default '{}'::jsonb,
   status text not null default 'pending' check (status in ('pending','published','rejected')),
   created_at timestamptz not null default now()
 );
@@ -25,6 +26,7 @@ create index if not exists listings_public_created_idx on public.listings(status
 create index if not exists listings_region_city_idx on public.listings(region, district, city);
 create index if not exists listings_category_idx on public.listings(category);
 alter table public.listings add column if not exists offer_type text not null default 'sale';
+alter table public.listings add column if not exists attributes jsonb not null default '{}'::jsonb;
 alter table public.listings alter column price type numeric(12,2)
 using case when price is null or trim(price::text) = '' then null
 else nullif(regexp_replace(price::text, '[^0-9.]', '', 'g'), '')::numeric end;
@@ -65,10 +67,10 @@ revoke select, insert on public.listings from anon;
 revoke select (contact_name, phone) on public.listings from anon;
 grant select (
   id, title, category, subcategory, offer_type, description, price, price_note,
-  condition, region, district, city, photo_url, status, created_at
+  condition, region, district, city, photo_url, attributes, status, created_at
 ) on public.listings to anon;
 grant insert (
   title, category, subcategory, offer_type, description, price, price_note,
-  condition, region, district, city, contact_name, phone, photo_url, status
+  condition, region, district, city, contact_name, phone, photo_url, attributes, status
 ) on public.listings to anon;
 grant select, insert on storage.objects to anon;
