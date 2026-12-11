@@ -148,7 +148,10 @@ function showCategory(categoryName){
   };
   categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.addEventListener("click",()=>showSelection(b.dataset.subcategory)));
   categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&e.target.value.trim())result.className="listing-grid category-listing-grid";loadListings({category:c[0],q:e.target.value.trim()},result);
+    if(e.key==="Enter"&&e.target.value.trim()){
+      result.className="listing-grid category-listing-grid";
+      loadListings({category:c[0],q:e.target.value.trim()},result);
+    }
   });
   categoryView.querySelector("#categoryCity").addEventListener("change",e=>{
     result.className="listing-grid category-listing-grid";loadListings({category:c[0],city:e.target.value},result);
@@ -219,8 +222,8 @@ document.querySelectorAll("[data-region-search]").forEach(button=>button.addEven
   const district=select?.value||"";
   const term=district||region;
   document.querySelector("#searchInput").value=term;
-  document.querySelector("#regions").scrollIntoView({behavior:"smooth",block:"start"});
-  search("",{region:region,district:district||undefined});
+  document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});
+  loadListings({region:region,district:district||undefined});
 }));
 document.querySelectorAll("[data-region-city]").forEach(button=>button.addEventListener("click",()=>{
   const city=button.dataset.regionCity;
@@ -234,7 +237,7 @@ document.querySelectorAll("[data-region-select]").forEach(select=>select.addEven
   if(select.value)notify("Выбран район: "+select.value);
 }));
 document.querySelector("#searchForm").addEventListener("submit",e=>{
-  e.preventDefault();search(document.querySelector("#searchInput").value.trim());
+  e.preventDefault();const city=document.querySelector("#citySelect").value;search(document.querySelector("#searchInput").value.trim(),city?{city}:{});
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
 document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener("click",()=>search(b.textContent.trim())));
