@@ -46,12 +46,26 @@ set parent_code='BY',
     is_active=true
 where code='BY-MI-MINSK';
 
--- Жодино — город областного подчинения Минской области, не район.
-update public.market_locations
-set parent_code='BY-MI',
+-- Города областного подчинения являются узлами базового уровня рядом с районами.
+-- Они не должны искусственно вкладываться в район, даже если являются его центрами.
+update public.market_locations as city
+set parent_code=mapping.region_code,
     administrative_subordination='regional',
     is_active=true
-where code='BY-MI-ZHODINO';
+from (values
+  ('BY-BR-BREST','BY-BR'),
+  ('BY-BR-BARANOVICHI','BY-BR'),
+  ('BY-BR-PINSK','BY-BR'),
+  ('BY-VI-VITEBSK','BY-VI'),
+  ('BY-VI-NOVOPOLOTSK','BY-VI'),
+  ('BY-HO-GOMEL','BY-HO'),
+  ('BY-HR-GRODNO','BY-HR'),
+  ('BY-MO-MOGILEV','BY-MO'),
+  ('BY-MO-BOBRUISK','BY-MO'),
+  ('BY-MI-ZHODINO','BY-MI')
+) as mapping(city_code,region_code)
+where city.code=mapping.city_code
+  and city.location_type='city';
 
 -- Старые технические узлы оставляем в базе для безопасной совместимости,
 -- но исключаем из выбора новых объявлений и подсчёта районов.
