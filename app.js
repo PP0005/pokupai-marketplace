@@ -29,6 +29,7 @@ let marketLocations=[];
 let marketRegions=[];
 let marketDistricts=[];
 let marketCities=[];
+const regionalCityCodes=new Set(["BY-BR-BREST","BY-BR-BARANOVICHI","BY-BR-PINSK","BY-VI-VITEBSK","BY-VI-NOVOPOLOTSK","BY-HO-GOMEL","BY-HR-GRODNO","BY-MO-MOGILEV","BY-MO-BOBRUISK","BY-MI-ZHODINO","BY-MI-MINSK"]);
 let marketVehicleModels=[];
 let marketElectronicsModels=[];
 let marketElectronicsBrands=[];
@@ -83,8 +84,8 @@ function fillListingCityOptions(select,regionName,districtName=""){
   const district=marketDistricts.find(item=>item.name===districtName&&item.parent_code===region?.code);
   let rows=[];
   if(region?.administrative_subordination==="republican")rows=[region];
-  else if(region&&district)rows=marketCities.filter(item=>getLocationAncestor(item,"district")?.code===district.code);
-  else if(region)rows=marketCities.filter(item=>item.parent_code===region.code);
+  else if(region&&district)rows=marketCities.filter(item=>!regionalCityCodes.has(item.code)&&getLocationAncestor(item,"district")?.code===district.code);
+  else if(region)rows=marketCities.filter(item=>item.parent_code===region.code||(regionalCityCodes.has(item.code)&&getLocationAncestor(item,"region")?.code===region.code));
   select.replaceChildren(new Option(!region?"Сначала выберите область или город":districtName?"Выберите населённый пункт":"Выберите населённый пункт (район можно не выбирать)",""));
   rows.forEach(city=>select.add(new Option(city.name+locationTypeLabel(city),city.name)));
   select.disabled=!region||!rows.length;
@@ -117,7 +118,7 @@ async function loadMarketCatalogs(){
     }
     marketLocations=locationRows;
     marketRegions=locationRows.filter(item=>item.location_type==="region"||(item.location_type==="city"&&item.parent_code==="BY"&&item.administrative_subordination==="republican")).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name,"ru"));
-    marketDistricts=locationRows.filter(item=>item.location_type==="district").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+    marketDistricts=locationRows.filter(item=>item.location_type==="district"&&item.code!=="BY-MI-ZHODINO-D").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     marketCities=locationRows.filter(item=>["city","urban_settlement","agro_town"].includes(item.location_type)).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     fillCityOptions(document.querySelector("#citySelect"));
     const initialCity=initialFilters.city||"";
