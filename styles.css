@@ -567,3 +567,9 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
 .listing-detail-attribute strong{font-size:13px;color:#304b39;overflow-wrap:anywhere}
 .listing-detail-contact-note{margin:20px 0 0;padding:12px;border-radius:10px;background:#f3f7f3;color:#6b7b70;font-size:12px;line-height:1.5}
 @media(max-width:560px){.listing-detail-body{padding:18px}.listing-detail-body h2{font-size:21px}.listing-detail-attributes{grid-template-columns:1fr}}
+
+/* Detail overlay uses a regular element for consistent browser support */
+.listing-detail-dialog[hidden]{display:none!important}
+.listing-detail-dialog:not([hidden]){display:block;position:fixed;inset:0;z-index:1000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;overflow:auto;background:rgba(17,34,23,.62);border:0;border-radius:0;box-shadow:none}
+.listing-detail-dialog:not([hidden]) .listing-detail-content{width:min(720px,100%);margin:0 auto;background:#fff;border:1px solid #dfe8e1;border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(20,45,28,.25)}
+body.listing-detail-open{overflow:hidden}
