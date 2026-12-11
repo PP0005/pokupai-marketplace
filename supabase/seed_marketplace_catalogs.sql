@@ -1430,7 +1430,7 @@ group by location_type
 order by location_type;
 
 
--- Минск и Жодино не создаются как фиктивные районы.
+-- Минск и города областного подчинения не создаются как фиктивные районы.
 
 update public.market_locations as city
 set parent_code = mapping.district_code
