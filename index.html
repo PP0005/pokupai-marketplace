@@ -138,7 +138,7 @@
       <label>Состояние<select name="condition"><option value="">Не указано</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
       <label>Область *<select name="region" required><option value="">Выберите область</option><option>Минская область</option><option>Брестская область</option><option>Могилёвская область</option><option>Гродненская область</option><option>Витебская область</option><option>Гомельская область</option></select></label>
       <label>Район<input name="district" maxlength="80" placeholder="Например, Минский район"></label>
-      <label>Город / населённый пункт *<input name="city" required maxlength="80" placeholder="Город или деревня"></label>
+      <label>Город / населённый пункт *<select name="city" id="listingCity" required><option value="">Сначала выберите населённый пункт</option></select></label>
       <label>Ваше имя *<input name="contact_name" required maxlength="60" placeholder="Как к вам обращаться"></label>
       <label>Телефон для связи *<input name="phone" type="tel" required maxlength="30" placeholder="+375 29 000-00-00"></label>
       <label class="form-wide">Описание *<textarea name="description" required maxlength="3000" rows="4" placeholder="Опишите товар, состояние и важные детали"></textarea></label>
