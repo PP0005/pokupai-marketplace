@@ -542,3 +542,28 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
 .category-listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:18px 0}
 .category-listing-grid .listing-card{min-width:0}
 .category-listing-grid .listing-photo{height:170px}
+
+
+/* Listing detail view */
+.listing-card[data-listing-id]{cursor:pointer;transition:transform .18s,box-shadow .18s}
+.listing-card[data-listing-id]:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(25,55,36,.12)}
+.listing-card[data-listing-id]:focus-visible{outline:3px solid #78a98a;outline-offset:3px}
+.listing-detail-dialog{width:min(720px,calc(100% - 28px));max-width:720px;max-height:92vh;padding:0;border:1px solid #dfe8e1;border-radius:20px;background:#fff;color:#294332;box-shadow:0 24px 80px rgba(20,45,28,.25);overflow:auto}
+.listing-detail-dialog::backdrop{background:rgba(17,34,23,.58);backdrop-filter:blur(3px)}
+.listing-detail-content{position:relative}
+.listing-detail-close{position:absolute;z-index:2;top:14px;right:14px;background:#fff}
+.listing-detail-photo{height:clamp(210px,38vw,340px);background:#edf3ee;overflow:hidden}
+.listing-detail-photo img{width:100%;height:100%;object-fit:contain;display:block;background:#f5f7f5}
+.listing-detail-no-photo{height:100%;display:grid;place-items:center;color:#8aa091;font-weight:900;letter-spacing:.18em;font-size:20px}
+.listing-detail-body{padding:26px}
+.listing-detail-price{font-size:23px;font-weight:900;color:#176b50}
+.listing-detail-body h2{margin:8px 0;font-size:25px;line-height:1.25;color:#20382b}
+.listing-detail-meta{margin:0 0 22px;color:#7a897e;font-size:13px}
+.listing-detail-body h3{margin:0 0 8px;font-size:15px}
+.listing-detail-description{margin:0;color:#526258;font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.listing-detail-attributes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px}
+.listing-detail-attribute{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border:1px solid #e6ede7;border-radius:10px;background:#f8faf8}
+.listing-detail-attribute span{font-size:11px;color:#829087}
+.listing-detail-attribute strong{font-size:13px;color:#304b39;overflow-wrap:anywhere}
+.listing-detail-contact-note{margin:20px 0 0;padding:12px;border-radius:10px;background:#f3f7f3;color:#6b7b70;font-size:12px;line-height:1.5}
+@media(max-width:560px){.listing-detail-body{padding:18px}.listing-detail-body h2{font-size:21px}.listing-detail-attributes{grid-template-columns:1fr}}
