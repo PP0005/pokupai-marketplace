@@ -20,3 +20,40 @@
 .special-links a{color:#53633e;text-decoration:none;border:1px solid #dfe3d6;background:#fff;border-radius:30px;padding:10px 14px;font-size:11px;font-weight:800}
 @media(max-width:900px){.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.category-view{padding:38px 20px}.category-view h2{font-size:24px}.category-view-icon{width:62px;height:62px;font-size:34px}}
+
+
+/* Readability update: larger typography across the marketplace */
+body{font-size:16px}
+.main-nav a,.all-link{font-size:15px}
+.login-btn,.menu-btn{font-size:15px}
+.sell-btn,.promo-strip button{font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:1.3px}
+.hero-sub{font-size:16px;line-height:1.65}
+.search input{font-size:15px}
+.search select{font-size:13px}
+.search button{font-size:14px}
+.quick-links{font-size:12px}
+.quick-links button{font-size:12px}
+.card-back span{font-size:10px}
+.card-caption b{font-size:15px}
+.card-caption span{font-size:11px}
+.floating-tag{font-size:12px}
+.section-heading h2{font-size:32px}
+.category-name{font-size:14px;padding:13px 14px 4px}
+.category-count{font-size:11px;padding:0 14px 13px;line-height:1.5}
+.extra-categories button,.popular-tags button{font-size:12px;padding:12px 17px}
+.promo-strip b{font-size:16px}
+.promo-strip p{font-size:13px;line-height:1.5}
+footer{font-size:12px}
+.toast{font-size:14px}
+.category-view p{font-size:15px}
+.category-view-back,.subcategory-list button,.special-links a{font-size:13px}
+@media(max-width:620px){
+  .eyebrow{font-size:11px}
+  .hero-sub{font-size:15px}
+  .section-heading h2{font-size:27px}
+  .category-name{font-size:14px}
+  .category-count{font-size:11px}
+  .search input{font-size:15px}
+  .search select{font-size:12px}
+}
