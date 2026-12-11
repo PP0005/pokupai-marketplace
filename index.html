@@ -109,6 +109,22 @@
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
 
+<dialog class="listing-detail-dialog" id="listingDetailDialog" aria-labelledby="listingDetailTitle">
+  <div class="listing-detail-content">
+    <button class="dialog-close listing-detail-close" type="button" id="closeListingDetail" aria-label="Закрыть">×</button>
+    <div class="listing-detail-photo" id="listingDetailPhoto"></div>
+    <div class="listing-detail-body">
+      <div class="listing-detail-price" id="listingDetailPrice"></div>
+      <h2 id="listingDetailTitle">Объявление</h2>
+      <p class="listing-detail-meta" id="listingDetailMeta"></p>
+      <h3>Описание</h3>
+      <p class="listing-detail-description" id="listingDetailDescription"></p>
+      <div class="listing-detail-attributes" id="listingDetailAttributes"></div>
+      <p class="listing-detail-contact-note">Связь с продавцом добавим следующим этапом.</p>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="listing-dialog" id="listingDialog" aria-labelledby="listingDialogTitle">
   <form class="listing-form" name="listing" enctype="multipart/form-data">
     <div class="listing-form-head"><div><span class="eyebrow">ПУБЛИКАЦИЯ</span><h2 id="listingDialogTitle">Подать объявление</h2><p>Заполните основные данные — объявление поступит на проверку.</p></div><button class="dialog-close" type="button" id="closeListingDialog" aria-label="Закрыть">×</button></div>
