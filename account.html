@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b50"><title>Личный кабинет — ПОКУПАЙ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=24">
+</head><body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a>
+<nav class="main-nav"><a class="nav-link" href="index.html#categories">Категории</a><a class="nav-link" href="index.html#featured">Объявления</a><a class="nav-link" href="regions.html">Регионы</a></nav>
+<div class="top-actions"><a class="login-btn" href="index.html">На главную</a><button class="sell-btn" id="logoutBtn" type="button">Выйти</button></div></header>
+<main class="account-main"><section class="account-wrap">
+<div class="eyebrow">ВАШ ПРОФИЛЬ</div><h1 class="account-title">Личный кабинет</h1>
+<p class="account-subtitle" id="accountEmail">Проверяем аккаунт…</p>
+<div class="account-toolbar"><div><h2>Мои объявления</h2><p>Здесь собраны ваши предложения и их статус.</p></div><a class="sell-btn" href="index.html#featured">＋ Подать объявление</a></div>
+<div class="account-status" id="accountStatus" role="status" aria-live="polite">Загружаем объявления…</div>
+<div class="account-listings" id="accountListings"></div>
+</section></main>
+<footer class="site-footer"><a class="brand" href="index.html"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
+<dialog class="listing-dialog" id="editListingDialog"><form class="listing-form" id="editListingForm">
+<div class="listing-form-head"><div><span class="eyebrow">РЕДАКТИРОВАНИЕ</span><h2>Изменить объявление</h2><p>После сохранения объявление снова поступит на проверку.</p></div><button class="dialog-close" type="button" id="editClose">×</button></div>
+<div class="listing-form-grid"><label class="form-wide">Название<input name="title" required minlength="4" maxlength="100"></label><label>Цена, BYN<input name="price" placeholder="Например, 250"></label><label class="form-wide">Описание<textarea name="description" rows="5" required minlength="10" maxlength="3000"></textarea></label></div>
+<p class="auth-status" id="editStatus" role="status"></p><div class="listing-form-foot"><button class="sell-btn" type="submit">Сохранить изменения</button></div>
+</form></dialog>
+<script src="backend-config.js"></script><script src="account.js?v=1"></script>
+</body></html>
