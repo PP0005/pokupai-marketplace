@@ -136,7 +136,9 @@ function showCategory(categoryName){
       const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
       const values=fields.map(([label,id])=>[label,categoryView.querySelector("#"+id).value]).filter(item=>item[1]);
       if(values.length){
-        const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")&&item[0]!=="Город").map(item=>item[1]).join(" ")};
+        const filters={category:c[0],attributes:{}};
+        const map={"Тип устройства":"device_type","Бренд":"brand","Состояние":"condition","Гарантия":"warranty"};
+        values.forEach(item=>{if(map[item[0]])filters.attributes[map[item[0]]]=item[1];});
         const min=values.find(item=>item[0]==="Цена от"),max=values.find(item=>item[0]==="Цена до"),city=values.find(item=>item[0]==="Город");
         if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];if(city)filters.city=city[1];
         result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
@@ -169,7 +171,11 @@ function showCategory(categoryName){
       const ids=["propertyDeal","propertyType","propertyPriceMin","propertyPriceMax","propertyRooms","propertyAreaMin","propertyAreaMax","propertyCondition"];
       const values=ids.map(id=>{const el=categoryView.querySelector("#"+id);return [el.closest("label").firstChild.textContent.trim(),el.value];}).filter(item=>item[1]);
       if(values.length){
-        const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")&&!item[0].startsWith("Площадь")).map(item=>item[1]).join(" ")};
+        const filters={category:c[0],attributes:{}};
+        const map={"Тип сделки":"deal","Тип недвижимости":"property_type","Количество комнат":"rooms","Состояние":"renovation"};
+        values.forEach(item=>{if(map[item[0]])filters.attributes[map[item[0]]]=item[1];});
+        const areaMin=values.find(item=>item[0]==="Площадь от, м²"),areaMax=values.find(item=>item[0]==="Площадь до, м²");
+        if(areaMin)filters.attributes.area=areaMin[1];
         const min=values.find(item=>item[0]==="Цена от, BYN"),max=values.find(item=>item[0]==="Цена до, BYN");
         if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
         result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
@@ -189,7 +195,9 @@ function showCategory(categoryName){
         ["Состояние",categoryView.querySelector("#autoCondition").value]
       ].filter(item=>item[1]).map(item=>item[0]+": "+item[1]);
       if(!values.length){notify("Выберите хотя бы один параметр для подбора автомобиля.");return;}
-      const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")).map(item=>item[1]).join(" ")};
+      const filters={category:c[0],attributes:{}};
+      const map={ "Марка":"make","Модель":"model","Год от":"year","Топливо":"fuel","Коробка":"gearbox","Состояние":"condition" };
+      values.forEach(item=>{if(map[item[0]])filters.attributes[map[item[0]]]=item[1];});
       const min=values.find(item=>item[0]==="Цена от"),max=values.find(item=>item[0]==="Цена до");
       if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
       result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
@@ -382,16 +390,18 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
     const price=document.createElement("div");price.className="listing-price";price.textContent=formatPrice(item.price,item.price_note);
     const title=document.createElement("h3");title.textContent=item.title||"Объявление";
     const meta=document.createElement("p");meta.textContent=[item.city,item.district,item.category].filter(Boolean).join(" · ");
-    info.append(price,title,meta);card.append(photo,info);target.append(card);
+    const details=document.createElement("p");details.className="listing-attributes-summary";details.textContent=Object.entries(item.attributes||{}).slice(0,3).map(([key,value])=>String(value)).join(" · ");
+    info.append(price,title,meta);if(details.textContent)info.append(details);card.append(photo,info);target.append(card);
   });
 }
 async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
   if(target){target.replaceChildren();const loading=document.createElement("div");loading.className="listing-empty";loading.textContent="Загружаем объявления…";target.append(loading);}
   if(!config.supabaseUrl||!config.supabaseAnonKey){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent="Объявления появятся здесь после подключения базы данных. Публикация пока находится в подготовке.";target.append(note);}return;}
-  const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
+  const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,attributes,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
   ["category","region","district","city","subcategory","offer_type"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
+  if(filters.attributes)Object.entries(filters.attributes).forEach(([key,value])=>{if(value!==""&&value!==null&&value!==undefined)params.set("attributes->>"+key,"eq."+value);});
   const priceRules=[];
   if(filters.priceMin)priceRules.push("price.gte."+Number(filters.priceMin));
   if(filters.priceMax)priceRules.push("price.lte."+Number(filters.priceMax));
