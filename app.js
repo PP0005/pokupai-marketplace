@@ -83,7 +83,34 @@ function showCategory(categoryName){
       <div><h3>Объявления в разделе «${c[0]}»</h3><p>Выберите подкатегорию или введите название товара, чтобы сузить поиск.</p></div>
     </div>
     <button class="category-view-back" type="button" id="backToCategories">← Все категории</button>`;
+  if(c[0]==="Электроника"){
+    const panel=document.createElement("section");
+    panel.className="electronics-filter-panel";
+    panel.setAttribute("aria-label","Подбор электроники");
+    panel.innerHTML=`
+      <div class="electronics-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Найдите нужную технику</h3><p>Выберите устройство, бренд и подходящий ценовой диапазон.</p></div><span class="electronics-filter-badge">TECH</span></div>
+      <div class="electronics-filter-grid">
+        <label>Тип устройства<select id="electronicsType"><option value="">Любое устройство</option><option>Смартфон</option><option>Ноутбук</option><option>Компьютер</option><option>Планшет</option><option>Телевизор</option><option>Игровая приставка</option><option>Наушники</option><option>Фотоаппарат</option><option>Бытовая техника</option><option>Комплектующие</option></select></label>
+        <label>Бренд<select id="electronicsBrand"><option value="">Любой бренд</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>Huawei</option><option>Lenovo</option><option>HP</option><option>ASUS</option><option>Acer</option><option>LG</option><option>Sony</option><option>Другой</option></select></label>
+        <label>Цена от, BYN<input id="electronicsPriceMin" type="number" min="0" placeholder="Любая"></label>
+        <label>Цена до, BYN<input id="electronicsPriceMax" type="number" min="0" placeholder="Любая"></label>
+        <label>Состояние<select id="electronicsCondition"><option value="">Любое</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
+        <label>Гарантия<select id="electronicsWarranty"><option value="">Не важно</option><option>Есть гарантия</option><option>Без гарантии</option></select></label>
+        <label>Город<select id="electronicsCity"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select></label>
+      </div><button type="button" class="electronics-filter-submit" id="electronicsFilterSubmit">Найти электронику <span>→</span></button>`;
+    categoryView.insertBefore(panel,categoryView.querySelector(".category-subheading"));
+  }
   const result=categoryView.querySelector("#categoryResults");
+  if(c[0]==="Электроника"){
+    categoryView.querySelector("#electronicsFilterSubmit").addEventListener("click",()=>{
+      const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
+      const values=fields.map(([label,id])=>[label,categoryView.querySelector("#"+id).value]).filter(item=>item[1]);
+      if(values.length){
+        result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>Параметры электроники выбраны</h3><p>${values.map(item=>item[0]+": "+item[1]).join(" · ")}. Поиск подготовлен; для реальной выдачи подключим базу объявлений.</p></div>`;
+        result.scrollIntoView({behavior:"smooth",block:"center"});
+      }else notify("Выберите хотя бы один параметр для поиска электроники.");
+    });
+  }
   const showSelection=(label)=>{
     result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>${label}</h3><p>Категория выбрана. Подключение реальных объявлений, фильтров и публикации будет следующим этапом разработки.</p></div>`;
     categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.classList.toggle("selected",b.dataset.subcategory===label));
