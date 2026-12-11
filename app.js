@@ -201,6 +201,27 @@ function search(term){
   if(term)document.querySelector("#categories").scrollIntoView({behavior:"smooth",block:"start"});
   notify(term?`Запрос «${term}» подготовлен. Реальные результаты появятся после подключения базы объявлений.`:"Введите название товара или услуги.");
 }
+document.querySelectorAll("[data-region-search]").forEach(button=>button.addEventListener("click",()=>{
+  const region=button.dataset.regionSearch;
+  const select=document.querySelector('[data-region-select="'+region+'"]');
+  const district=select?.value||"";
+  const term=district||region;
+  document.querySelector("#searchInput").value=term;
+  document.querySelector("#searchInput").focus();
+  document.querySelector("#regions").scrollIntoView({behavior:"smooth",block:"start"});
+  notify(district?"Выбран поиск по району: "+district+". Реальные объявления появятся после подключения базы.":"Выбрана "+region+". Выберите район или продолжите поиск по области.");
+}));
+document.querySelectorAll("[data-region-city]").forEach(button=>button.addEventListener("click",()=>{
+  const city=button.dataset.regionCity;
+  const citySelect=document.querySelector("#citySelect");
+  if(citySelect){citySelect.value=city;}
+  document.querySelector("#searchInput").value="";
+  notify("Выбран город: "+city+". Теперь можно уточнить запрос в строке поиска.");
+  document.querySelector(".hero").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+document.querySelectorAll("[data-region-select]").forEach(select=>select.addEventListener("change",()=>{
+  if(select.value)notify("Выбран район: "+select.value);
+}));
 document.querySelector("#searchForm").addEventListener("submit",e=>{
   e.preventDefault();search(document.querySelector("#searchInput").value.trim());
 });
