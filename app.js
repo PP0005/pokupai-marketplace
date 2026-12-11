@@ -406,7 +406,7 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
   target.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.className="listing-empty";empty.textContent="Пока нет опубликованных объявлений по этому запросу. Попробуйте изменить поиск или вернитесь позже.";target.append(empty);return;}
   items.forEach(item=>{
-    const card=document.createElement("button");card.type="button";card.className="listing-card";card.dataset.listingId=String(item.id);card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));card.onclick=()=>{window.location.href="index.html?listing="+encodeURIComponent(item.id);};
+    const card=document.createElement("button");card.type="button";card.className="listing-card";card.dataset.listingId=String(item.id);card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));card.onclick=()=>showListingDetails(item);
     const photo=document.createElement("div");photo.className="listing-photo";
     if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
     else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
@@ -419,7 +419,28 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
   });
 }
 
-// Карточка объявления открывается как обычная страница сайта в этой же вкладке.
+
+function showListingDetails(item){
+  const main=document.querySelector("main");
+  if(!main||!item)return;
+  if(main.querySelector(".listing-inline-view"))return;
+  const previous=Array.from(main.children);
+  previous.forEach(node=>{node.hidden=true;});
+  const view=document.createElement("section");
+  view.className="listing-page listing-inline-view";
+  const attrs=Object.entries(item.attributes||{}).filter(([,v])=>v!==null&&v!==undefined&&v!=="").map(([key,value])=>'<div class="listing-page-attribute"><span>'+escapeText(key)+'</span><strong>'+escapeText(value)+'</strong></div>').join("");
+  const place=[item.city,item.district,item.region].filter(Boolean).join(" · ");
+  const photo=item.photo_url&&/^https:\/\//i.test(item.photo_url)?'<img src="'+escapeText(item.photo_url)+'" alt="'+escapeText(item.title||"Фото объявления")+'">':'<div class="listing-page-no-photo">ПОКУПАЙ</div>';
+  view.innerHTML='<button type="button" class="listing-back listing-inline-back">← Назад к объявлениям</button><div class="listing-page-content"><section class="listing-page-card"><div class="listing-page-gallery">'+photo+'</div><div class="listing-page-info"><div class="listing-page-price">'+formatPrice(item.price,item.price_note)+'</div><h1>'+escapeText(item.title||"Объявление")+'</h1><p class="listing-page-meta">'+escapeText([place,item.category,item.subcategory].filter(Boolean).join(" · "))+'</p><div class="listing-page-section"><h2>Описание</h2><p class="listing-page-description">'+escapeText(item.description||"Продавец не добавил описание.")+'</p></div>'+(attrs?'<div class="listing-page-section"><h2>Характеристики</h2><div class="listing-page-attributes">'+attrs+'</div></div>':'')+'<div class="listing-page-note">Связь с продавцом добавим следующим этапом.</div></div></section></div>';
+  main.append(view);
+  view.querySelector(".listing-inline-back").addEventListener("click",()=>{
+    view.remove();
+    previous.forEach(node=>{node.hidden=false;});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  document.title=(item.title||"Объявление")+" — ПОКУПАЙ";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
 
 async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
