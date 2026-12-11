@@ -65,20 +65,26 @@ function fillListingDistrictOptions(select,regionName){
   select.disabled=!region||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
 }
-function fillListingCityOptions(select,regionName){
+function fillListingCityOptions(select,regionName,districtName=""){
   if(!select)return;
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
-  const rows=region?marketCities.filter(item=>item.parent_code===region.code):marketCities;
-  select.replaceChildren(new Option(regionName?"Выберите населённый пункт":"Сначала выберите область",""));
+  const district=marketDistricts.find(item=>item.name===districtName);
+  let rows=region?marketCities.filter(item=>{
+    const parent=marketDistricts.find(entry=>entry.code===item.parent_code);
+    return parent?.parent_code===region.code;
+  }):[];
+  if(district)rows=rows.filter(item=>item.parent_code===district.code);
+  select.replaceChildren(new Option(!region?"Сначала выберите область":districtName?"Выберите населённый пункт":"Выберите район или населённый пункт",""));
   rows.forEach(city=>select.add(new Option(city.name,city.name)));
-  select.disabled=!region;
+  select.disabled=!region||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
 }
 function refreshListingLocationOptions(){
   const region=document.querySelector("#listingRegion");
-  fillListingDistrictOptions(document.querySelector("#listingDistrict"),region?.value||"");
-  fillListingCityOptions(document.querySelector("#listingCity"),region?.value||"");
+  const district=document.querySelector("#listingDistrict");
+  fillListingDistrictOptions(district,region?.value||"");
+  fillListingCityOptions(document.querySelector("#listingCity"),region?.value||"",district?.value||"");
 }
 async function loadMarketCatalogs(){
   try{
@@ -489,7 +495,17 @@ listingDialog.addEventListener("click",event=>{
 });
 const listingForm=listingDialog.querySelector("form");
 const listingRegionSelect=listingForm.querySelector("#listingRegion");
-if(listingRegionSelect)listingRegionSelect.addEventListener("change",refreshListingLocationOptions);
+if(listingRegionSelect)listingRegionSelect.addEventListener("change",()=>{
+  const district=listingForm.querySelector("#listingDistrict");
+  if(district)district.value="";
+  refreshListingLocationOptions();
+});
+const listingDistrictSelect=listingForm.querySelector("#listingDistrict");
+if(listingDistrictSelect)listingDistrictSelect.addEventListener("change",()=>{
+  const city=listingForm.querySelector("#listingCity");
+  if(city)city.value="";
+  refreshListingLocationOptions();
+});
 const listingAttributeDefinitions = {
 "Автомобили":[["make","Марка","text"],["model","Модель","text"],["year","Год","number"],["mileage","Пробег, км","number"],["fuel","Топливо","select","Бензин|Дизель|Гибрид|Электро|Газ"],["gearbox","Коробка передач","select","Механика|Автомат|Робот|Вариатор"],["engine","Объём двигателя","text"]],
 "Автозапчасти и аксессуары":[["part_type","Тип / название детали","text"],["vehicle_make","Марка автомобиля (если применимо)","text"],["vehicle_model","Модель автомобиля (если применимо)","text"],["part_number","Артикул / OEM (необязательно)","text"],["part_brand","Бренд детали (необязательно)","text"],["compatibility","Совместимость (необязательно)","text"]],
