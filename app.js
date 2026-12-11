@@ -419,52 +419,7 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
   });
 }
 
-const listingDetailDialog=document.querySelector("#listingDetailDialog");
-document.addEventListener("click",event=>{
-  const card=event.target instanceof Element?event.target.closest(".listing-card[data-listing-id]"):null;
-  if(!card)return;
-  const item=listingById.get(card.dataset.listingId);
-  if(!item)return;
-  event.preventDefault();
-  openListingDetails(item);
-},true);
-function openListingDetails(item){
-  if(!listingDetailDialog||!item)return;
-  const photo=listingDetailDialog.querySelector("#listingDetailPhoto");
-  const title=listingDetailDialog.querySelector("#listingDetailTitle");
-  const price=listingDetailDialog.querySelector("#listingDetailPrice");
-  const meta=listingDetailDialog.querySelector("#listingDetailMeta");
-  const description=listingDetailDialog.querySelector("#listingDetailDescription");
-  const attrs=listingDetailDialog.querySelector("#listingDetailAttributes");
-  if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){
-    photo.innerHTML='<img src="'+escapeText(item.photo_url)+'" alt="'+escapeText(item.title||"Фото объявления")+'">';
-  }else photo.innerHTML='<div class="listing-detail-no-photo">ПОКУПАЙ</div>';
-  title.textContent=item.title||"Объявление";
-  price.textContent=formatPrice(item.price,item.price_note);
-  meta.textContent=[item.city,item.district,item.region,item.category,item.subcategory].filter(Boolean).join(" · ");
-  description.textContent=item.description||"Продавец не добавил описание.";
-  attrs.replaceChildren();
-  Object.entries(item.attributes||{}).forEach(([key,value])=>{
-    if(value===null||value===undefined||value==="")return;
-    const row=document.createElement("div");row.className="listing-detail-attribute";
-    const name=document.createElement("span");name.textContent=key;
-    const val=document.createElement("strong");val.textContent=String(value);
-    row.append(name,val);attrs.append(row);
-  });
-  listingDetailDialog.hidden=false;
-  document.body.classList.add("listing-detail-open");
-}
-document.addEventListener("keydown",event=>{
-  if((event.key==="Enter"||event.key===" ")&&event.target.matches(".listing-card[data-listing-id]")){
-    event.preventDefault();
-    const item=listingById.get(event.target.dataset.listingId);
-    if(item)openListingDetails(item);
-  }
-});
-function closeListingDetails(){listingDetailDialog.hidden=true;document.body.classList.remove("listing-detail-open");}
-document.querySelector("#closeListingDetail").addEventListener("click",closeListingDetails);
-listingDetailDialog.addEventListener("click",event=>{if(event.target===listingDetailDialog)closeListingDetails();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&listingDetailDialog&&!listingDetailDialog.hidden)closeListingDetails();});
+// Карточка объявления открывается как обычная страница сайта в этой же вкладке.
 
 async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
