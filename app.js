@@ -70,14 +70,10 @@ function fillListingCityOptions(select,regionName,districtName=""){
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
   const district=marketDistricts.find(item=>item.name===districtName);
-  let rows=region?marketCities.filter(item=>{
-    const parent=marketDistricts.find(entry=>entry.code===item.parent_code);
-    return parent?.parent_code===region.code;
-  }):[];
-  if(district)rows=rows.filter(item=>item.parent_code===district.code);
-  select.replaceChildren(new Option(!region?"Сначала выберите область":districtName?"Выберите населённый пункт":"Выберите район или населённый пункт",""));
+  let rows=region&&district?marketCities.filter(item=>item.parent_code===district.code):[];
+  select.replaceChildren(new Option(!region?"Сначала выберите область":!districtName?"Сначала выберите район":"Выберите населённый пункт",""));
   rows.forEach(city=>select.add(new Option(city.name,city.name)));
-  select.disabled=!region||!rows.length;
+  select.disabled=!region||!district||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
 }
 function refreshListingLocationOptions(){
