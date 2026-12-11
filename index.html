@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <header class="topbar">
@@ -39,8 +39,8 @@
   </div>
 </section>
 <section class="featured-section" id="featured">
-  <div class="section-heading"><div><div class="eyebrow">ИНТЕРЕСНОЕ ДЛЯ ТЕБЯ</div><h2>Объявления, которые стоит посмотреть</h2></div><span class="featured-note">Пример оформления карточек</span></div>
-  <div class="listing-grid">
+  <div class="section-heading"><div><div class="eyebrow">ИНТЕРЕСНОЕ ДЛЯ ТЕБЯ</div><h2>Объявления, которые стоит посмотреть</h2></div><span class="featured-note">Новые предложения пользователей</span></div>
+  <div class="listing-grid" id="listingGrid" aria-live="polite">
     <article class="listing-card"><div class="listing-photo photo-phone"><span class="listing-label">Хорошая цена</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">650 BYN</div><h3>Смартфон в отличном состоянии</h3><p>Минск · Сегодня</p></div></article>
     <article class="listing-card"><div class="listing-photo photo-sofa"><span class="listing-label">Торг уместен</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">480 BYN</div><h3>Уютный диван для гостиной</h3><p>Брест · Сегодня</p></div></article>
     <article class="listing-card"><div class="listing-photo photo-bike"><span class="listing-label">Отличное состояние</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">320 BYN</div><h3>Городской велосипед</h3><p>Гродно · Вчера</p></div></article>
@@ -121,9 +121,7 @@
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
 
 <dialog class="listing-dialog" id="listingDialog" aria-labelledby="listingDialogTitle">
-  <form class="listing-form" name="listing" method="POST" action="/?listing=sent" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
-    <input type="hidden" name="form-name" value="listing">
-    <p class="form-honeypot"><label>Не заполняйте это поле <input name="bot-field"></label></p>
+  <form class="listing-form" name="listing" enctype="multipart/form-data">
     <div class="listing-form-head"><div><span class="eyebrow">ПУБЛИКАЦИЯ</span><h2 id="listingDialogTitle">Подать объявление</h2><p>Заполните основные данные — объявление поступит на проверку.</p></div><button class="dialog-close" type="button" id="closeListingDialog" aria-label="Закрыть">×</button></div>
     <div class="listing-form-grid">
       <label class="form-wide">Название объявления *<input name="title" required maxlength="100" placeholder="Например, iPhone 14 в отличном состоянии"></label>
@@ -137,13 +135,14 @@
       <label>Ваше имя *<input name="contact_name" required maxlength="60" placeholder="Как к вам обращаться"></label>
       <label>Телефон для связи *<input name="phone" type="tel" required maxlength="30" placeholder="+375 29 000-00-00"></label>
       <label class="form-wide">Описание *<textarea name="description" required maxlength="3000" rows="4" placeholder="Опишите товар, состояние и важные детали"></textarea></label>
-      <label class="form-wide">Фотография (необязательно)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>Пока можно прикрепить одну фотографию JPG, PNG или WebP.</small></label>
+      <label class="form-wide">Фотография (необязательно)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>До 4 МБ. Форматы JPG, PNG или WebP.</small></label>
       <label class="form-consent form-wide"><input type="checkbox" name="consent" value="yes" required><span>Согласен на обработку указанных контактных данных для размещения объявления.</span></label>
     </div>
-    <div class="listing-form-foot"><p>После отправки объявление попадёт на ручную проверку. Публичная публикация появится после подключения базы объявлений.</p><button class="sell-btn" type="submit">Отправить на проверку <span>→</span></button></div>
+    <div class="listing-form-foot"><p>Объявление будет отправлено на модерацию. Телефон не показывается в открытом списке объявлений.</p><button class="sell-btn" type="submit">Отправить на проверку <span>→</span></button></div>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=11"></script>
+<script src="backend-config.js"></script>
+<script src="app.js?v=12"></script>
 </body></html>
