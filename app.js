@@ -125,7 +125,10 @@ function showCategory(categoryName){
   if(extraFilters[c[0]])categoryView.querySelector("#extraFilterSubmit").addEventListener("click",()=>{
     const values=[...categoryView.querySelectorAll("[data-extra-filter]")].map((el)=>[el.closest("label").childNodes[0].textContent.trim(),el.value]).filter(v=>v[1]);
     if(!values.length){notify("Выберите хотя бы один параметр.");return;}
-    result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>Параметры поиска выбраны</h3><p>${values.map(v=>v[0]+": "+v[1]).join(" · ")}. Для показа реальных предложений подключим объявления продавцов.</p></div>`;result.scrollIntoView({behavior:"smooth",block:"center"});
+    const filters={category:c[0],q:values.filter(v=>!v[0].includes("Цена")).map(v=>v[1]).join(" ")};
+    const min=values.find(v=>v[0]==="Цена от, BYN"),max=values.find(v=>v[0]==="Цена до, BYN");
+    if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
+    result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
   });
   const result=categoryView.querySelector("#categoryResults");
   if(c[0]==="Электроника"){
@@ -133,8 +136,10 @@ function showCategory(categoryName){
       const fields=[["Тип устройства","electronicsType"],["Бренд","electronicsBrand"],["Цена от","electronicsPriceMin"],["Цена до","electronicsPriceMax"],["Состояние","electronicsCondition"],["Гарантия","electronicsWarranty"],["Город","electronicsCity"]];
       const values=fields.map(([label,id])=>[label,categoryView.querySelector("#"+id).value]).filter(item=>item[1]);
       if(values.length){
-        result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>Параметры электроники выбраны</h3><p>${values.map(item=>item[0]+": "+item[1]).join(" · ")}. Поиск подготовлен; для реальной выдачи подключим базу объявлений.</p></div>`;
-        result.scrollIntoView({behavior:"smooth",block:"center"});
+        const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")&&item[0]!=="Город").map(item=>item[1]).join(" ")};
+        const min=values.find(item=>item[0]==="Цена от"),max=values.find(item=>item[0]==="Цена до"),city=values.find(item=>item[0]==="Город");
+        if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];if(city)filters.city=city[1];
+        result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
       }else notify("Выберите хотя бы один параметр для поиска электроники.");
     });
   }
@@ -164,8 +169,10 @@ function showCategory(categoryName){
       const ids=["propertyDeal","propertyType","propertyPriceMin","propertyPriceMax","propertyRooms","propertyAreaMin","propertyAreaMax","propertyCondition"];
       const values=ids.map(id=>{const el=categoryView.querySelector("#"+id);return [el.closest("label").firstChild.textContent.trim(),el.value];}).filter(item=>item[1]);
       if(values.length){
-        result.innerHTML=`<div class="category-result-icon">⌂</div><div><h3>Параметры недвижимости выбраны</h3><p>${values.map(item=>item[0]+": "+item[1]).join(" · ")}. Реальные объявления подключим к базе на следующем этапе.</p></div>`;
-        result.scrollIntoView({behavior:"smooth",block:"center"});
+        const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")&&!item[0].startsWith("Площадь")).map(item=>item[1]).join(" ")};
+        const min=values.find(item=>item[0]==="Цена от, BYN"),max=values.find(item=>item[0]==="Цена до, BYN");
+        if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
+        result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
       }else notify("Выберите хотя бы один параметр для поиска недвижимости.");
     });
   }
@@ -181,8 +188,11 @@ function showCategory(categoryName){
         ["Коробка",categoryView.querySelector("#autoGear").value],
         ["Состояние",categoryView.querySelector("#autoCondition").value]
       ].filter(item=>item[1]).map(item=>item[0]+": "+item[1]);
-      notify(values.length?"Параметры подбора сохранены на странице. Подключение выдачи объявлений — следующий этап.":"Выберите хотя бы один параметр для подбора автомобиля.");
-      if(values.length) result.scrollIntoView({behavior:"smooth",block:"center"});
+      if(!values.length){notify("Выберите хотя бы один параметр для подбора автомобиля.");return;}
+      const filters={category:c[0],q:values.filter(item=>!item[0].startsWith("Цена")).map(item=>item[1]).join(" ")};
+      const min=values.find(item=>item[0]==="Цена от"),max=values.find(item=>item[0]==="Цена до");
+      if(min)filters.priceMin=min[1];if(max)filters.priceMax=max[1];
+      result.className="listing-grid category-listing-grid";loadListings(filters,result);result.scrollIntoView({behavior:"smooth",block:"center"});
     });
   }
   categoryView.querySelector("#postInCategory").addEventListener("click",()=>openListingForm(c[0]));
@@ -333,6 +343,8 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
   const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
   ["category","region","district","city","subcategory","offer_type"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
+  if(filters.priceMin)params.set("price","gte."+Number(filters.priceMin));
+  if(filters.priceMax)params.set("price","lte."+Number(filters.priceMax));
   if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
   if(filters.sort==="Сначала дороже")params.set("order","price.desc.nullslast");
   try{
