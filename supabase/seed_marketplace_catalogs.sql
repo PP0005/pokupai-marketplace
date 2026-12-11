@@ -1,5 +1,6 @@
 -- ПОКУПАЙ.BY: базовые справочники маркетплейса
--- Безопасно запускать повторно: записи обновляются по slug/code.
+-- Безопасно запускать повторно: новые записи добавляются, существующие не перезаписываются.
+-- DO NOTHING намеренно исключает ошибку 21000 при повторяющихся входных ключах.
 -- Объявления пользователей здесь не создаются и не подменяются тестовыми.
 
 create table if not exists public.market_categories (
@@ -160,7 +161,7 @@ insert into public.clothing_brands (slug,name,sort_order) values
 ('mothercare','Mothercare',102),
 ('carters','Carter''s',103),
 ('oshkosh','OshKosh',104)
-on conflict (slug) do update set name=excluded.name,sort_order=excluded.sort_order,is_active=true;
+on conflict (slug) do nothing;
 
 insert into public.clothing_sizes (size_group,size,sort_order) values
 ('clothing','XXS',1),
@@ -208,7 +209,7 @@ insert into public.clothing_sizes (size_group,size,sort_order) values
 ('kids','S',43),
 ('kids','M',44),
 ('kids','L',45)
-on conflict (size_group,size) do update set sort_order=excluded.sort_order,is_active=true;
+on conflict (size_group,size) do nothing;
 
 -- Модели автомобилей: расширяемый справочник, связанный с марками.
 create table if not exists public.vehicle_models (
@@ -268,7 +269,7 @@ insert into public.electronics_brands (slug,name,sort_order) values
 ('bose','Bose',25),
 ('logitech','Logitech',26),
 ('other','Другой бренд',99)
-on conflict (slug) do update set name=excluded.name,sort_order=excluded.sort_order,is_active=true;
+on conflict (slug) do nothing;
 
 insert into public.electronics_models (brand_slug,device_type,name,sort_order) values
 ('apple','Смартфон','iPhone 13',1),
@@ -355,7 +356,7 @@ insert into public.electronics_models (brand_slug,device_type,name,sort_order) v
 ('jbl','Наушники','Live',82),
 ('bose','Наушники','QuietComfort',83),
 ('logitech','Комплектующие','MX Master',84),
-('logitech','Комплектующие','G Pro',85)on conflict (brand_slug,device_type,name) do update set sort_order=excluded.sort_order,is_active=true;
+('logitech','Комплектующие','G Pro',85)on conflict (brand_slug,device_type,name) do nothing;
 
 
 insert into public.vehicle_makes (slug,name,sort_order) values
@@ -391,7 +392,7 @@ insert into public.vehicle_makes (slug,name,sort_order) values
 ('foton','Foton',129),
 ('seres','Seres',130),
 ('polestar','Polestar',131)
-on conflict (slug) do update set name=excluded.name,sort_order=excluded.sort_order,is_active=true;
+on conflict (slug) do nothing;
 
 insert into public.vehicle_models (make_slug,name,sort_order) values
 ('audi','A1',1),
@@ -1038,7 +1039,7 @@ insert into public.vehicle_models (make_slug,name,sort_order) values
 ('uaz','Профи',30),
 ('uaz','Карго',31),
 ('uaz','Патриот Пикап',32)
-on conflict (make_slug,name) do update set sort_order=excluded.sort_order,is_active=true;
+on conflict (make_slug,name) do nothing;
 
 
 insert into public.market_categories (slug,name,description,icon,subcategories,sort_order) values
@@ -1060,9 +1061,7 @@ insert into public.market_categories (slug,name,description,icon,subcategories,s
 ('photo-video','Фото и видео','Камеры, объективы, аксессуары','📷','["Фотоаппараты","Объективы","Видеокамеры","Освещение","Штативы","Аксессуары"]'::jsonb,16),
 ('services','Услуги','Ремонт, мастера, перевозки','🧰','["Ремонт квартир","Ремонт техники","Перевозки","Красота и здоровье","Обучение","Уборка","Компьютерная помощь"]'::jsonb,17),
 ('jobs','Работа','Вакансии и поиск сотрудников','💼','["Вакансии","Работа без опыта","Подработка","Удалённая работа","Работа за границей","Резюме"]'::jsonb,18)
-on conflict (slug) do update set
-  name=excluded.name, description=excluded.description, icon=excluded.icon,
-  subcategories=excluded.subcategories, sort_order=excluded.sort_order, is_active=true;
+on conflict (slug) do nothing;
 
 insert into public.market_locations (code,name,location_type,parent_code,sort_order) values
 ('BY-MI','Минская область','region',null,1),
@@ -1096,9 +1095,7 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-MO-BOBRUISK','Бобруйск','city','BY-MO',2),
 ('BY-MO-OSIPOVICHI','Осиповичи','city','BY-MO',3),
 ('BY-MO-KRICHEV','Кричев','city','BY-MO',4)
-on conflict (code) do update set
-  name=excluded.name, location_type=excluded.location_type,
-  parent_code=excluded.parent_code, sort_order=excluded.sort_order, is_active=true;
+on conflict (code) do nothing;
 
 insert into public.vehicle_makes (slug,name,sort_order) values
 ('audi','Audi',1),('bmw','BMW',2),('mercedes-benz','Mercedes-Benz',3),
@@ -1110,7 +1107,7 @@ insert into public.vehicle_makes (slug,name,sort_order) values
 ('tesla','Tesla',19),('porsche','Porsche',20),('land-rover','Land Rover',21),
 ('jeep','Jeep',22),('fiat','Fiat',23),('mitsubishi','Mitsubishi',24),
 ('lada','Lada',25),('gaz','ГАЗ',26),('uaz','УАЗ',27),('other','Другая марка',99)
-on conflict (slug) do update set name=excluded.name,sort_order=excluded.sort_order,is_active=true;
+on conflict (slug) do nothing;
 
 alter table public.market_categories enable row level security;
 alter table public.market_locations enable row level security;
