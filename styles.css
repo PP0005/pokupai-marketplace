@@ -146,3 +146,27 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
  .subcategory-list button{padding:12px;font-size:12px}
  .extra-categories button{font-size:11px;padding:9px 12px}
 }
+
+
+/* Photo-led category directory */
+.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.category-card{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:0;padding:12px;border-radius:20px;text-align:left}
+.category-visual{display:block;position:relative;width:100%;height:150px;overflow:hidden;margin:0 0 15px;border-radius:14px;background:#edf2ed!important}
+.category-visual img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.category-card:hover .category-visual img{transform:scale(1.055)}
+.category-name{display:block;font-size:18px;line-height:1.25;min-height:25px;padding:0 4px}
+.category-count{display:block;font-size:13px;line-height:1.45;margin:7px 4px 3px;color:#718075}
+.category-card:after{content:"Открыть →";top:auto;right:16px;bottom:15px;opacity:.0;font-size:11px;font-weight:800;letter-spacing:.2px}
+.category-card:hover:after{opacity:1}
+@media(max-width:1050px){
+ .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .category-visual{height:135px}
+ .category-name{font-size:16px}
+}
+@media(max-width:720px){
+ .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .category-card{padding:9px;border-radius:16px}
+ .category-visual{height:112px;margin-bottom:10px;border-radius:11px}
+ .category-name{font-size:14px;min-height:35px;padding:0 2px}
+ .category-count{font-size:10px;margin:3px 2px 2px;min-height:34px}
+}
