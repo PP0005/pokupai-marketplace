@@ -406,7 +406,7 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
   target.replaceChildren();
   if(!items.length){const empty=document.createElement("div");empty.className="listing-empty";empty.textContent="Пока нет опубликованных объявлений по этому запросу. Попробуйте изменить поиск или вернитесь позже.";target.append(empty);return;}
   items.forEach(item=>{
-    const card=document.createElement("button");card.type="button";card.className="listing-card";card.dataset.listingId=String(item.id);card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));card.onclick=()=>openListingDetails(item);
+    const card=document.createElement("button");card.type="button";card.className="listing-card";card.dataset.listingId=String(item.id);card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));card.onclick=()=>{window.location.href="listing.html?id="+encodeURIComponent(item.id);};
     const photo=document.createElement("div");photo.className="listing-photo";
     if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
     else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
