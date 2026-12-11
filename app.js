@@ -41,25 +41,28 @@ async function readMarketCatalog(table,query){
   if(!response.ok)throw new Error("Не удалось загрузить справочник "+table);
   return response.json();
 }
+function locationTypeLabel(item){
+  return item.location_type==="urban_settlement"?" (ПГТ)":item.location_type==="agro_town"?" (агрогородок)":"";
+}
 function fillCityOptions(select){
   if(!select)return;
   const current=select.value;
   select.replaceChildren(new Option("Вся Беларусь",""));
-  marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
+  marketCities.forEach(city=>select.add(new Option(city.name+locationTypeLabel(city),city.name)));
   if(current)select.value=current;
 }
 function fillListingRegionOptions(select){
   if(!select)return;
   const current=select.value;
   select.replaceChildren(new Option("Выберите область",""));
-  marketRegions.forEach(region=>select.add(new Option(region.name,region.name)));
+  marketRegions.forEach(region=>select.add(new Option(region.name+(region.administrative_subordination==="republican"?" (город республиканского подчинения)":""),region.name)));
   if(current)select.value=current;
 }
 function fillListingDistrictOptions(select,regionName){
   if(!select)return;
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
-  const rows=region?marketDistricts.filter(item=>item.parent_code===region.code):[];
+  const rows=region&&region.location_type==="region"?marketDistricts.filter(item=>item.parent_code===region.code):[];
   select.replaceChildren(new Option(regionName?"Выберите район":"Сначала выберите область",""));
   rows.forEach(item=>select.add(new Option(item.name,item.name)));
   select.disabled=!region||!rows.length;
@@ -70,10 +73,13 @@ function fillListingCityOptions(select,regionName,districtName=""){
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
   const district=marketDistricts.find(item=>item.name===districtName&&item.parent_code===region?.code);
-  let rows=region&&district?marketCities.filter(item=>item.parent_code===district.code):[];
-  select.replaceChildren(new Option(!region?"Сначала выберите область":!districtName?"Сначала выберите район":"Выберите населённый пункт",""));
-  rows.forEach(city=>select.add(new Option(city.name,city.name)));
-  select.disabled=!region||!district||!rows.length;
+  let rows=[];
+  if(region?.administrative_subordination==="republican")rows=[region];
+  else if(region&&district)rows=marketCities.filter(item=>item.parent_code===district.code);
+  else if(region)rows=marketCities.filter(item=>item.parent_code===region.code);
+  select.replaceChildren(new Option(!region?"Сначала выберите область или город":districtName?"Выберите населённый пункт":"Выберите населённый пункт (район можно не выбирать)",""));
+  rows.forEach(city=>select.add(new Option(city.name+locationTypeLabel(city),city.name)));
+  select.disabled=!region||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
 }
 function refreshListingLocationOptions(){
@@ -86,7 +92,7 @@ async function loadMarketCatalogs(){
   try{
     const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=name.asc"),
+      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order,administrative_subordination,is_verified&is_active=eq.true&order=name.asc"),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
       readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
@@ -102,9 +108,9 @@ async function loadMarketCatalogs(){
       refreshListingCategoryOptions();
     }
     marketLocations=locationRows;
-    marketRegions=locationRows.filter(item=>item.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
+    marketRegions=locationRows.filter(item=>item.location_type==="region"||(item.location_type==="city"&&item.parent_code==="BY"&&item.administrative_subordination==="republican")).sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name,"ru"));
     marketDistricts=locationRows.filter(item=>item.location_type==="district").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
-    marketCities=locationRows.filter(item=>item.location_type==="city").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+    marketCities=locationRows.filter(item=>["city","urban_settlement","agro_town"].includes(item.location_type)).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     fillCityOptions(document.querySelector("#citySelect"));
     const initialCity=initialFilters.city||"";
     const cityFilter=document.querySelector("#citySelect");
