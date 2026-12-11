@@ -1,5 +1,6 @@
 let categories = [
-["Автомобили","Легковые и коммерческие авто, мотоциклы и запчасти","🚘","#e8e5df",["Легковые автомобили","Электромобили и гибриды","Мотоциклы и скутеры","Грузовые автомобили","Микроавтобусы и автобусы","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы","Спецтехника","Автомобили на запчасти","Аренда автомобилей"]],
+["Автомобили","Легковые, грузовые и коммерческие автомобили, мотоциклы и спецтехника","🚘","#e8e5df",["Легковые автомобили","Электромобили и гибриды","Мотоциклы и скутеры","Грузовые автомобили","Микроавтобусы","Прицепы и полуприцепы","Спецтехника","Автодома и кемперы","Коммерческий транспорт"]],
+["Автозапчасти и аксессуары","Запчасти, шины, диски и автоэлектроника","🛞","#e8e5df",["Запчасти","Шины и диски","Аксессуары","Автоэлектроника","Масла и жидкости"]],
 ["Электроника","Телефоны, ТВ, компьютеры","🎧","#e3edf0",["Мобильные телефоны","Компьютеры","Ноутбуки","Телевизоры","Аудиотехника","Игровые приставки","Планшеты","Бытовая техника"]],
 ["Одежда и обувь","Одежда, обувь, сумки","👟","#f1e7e5",["Женская одежда","Мужская одежда","Детская одежда","Обувь для женщин","Обувь для мужчин","Обувь для детей","Сумки и аксессуары","Верхняя одежда","Спортивная одежда","Бельё и домашняя одежда","Аксессуары","Спецодежда"]],
 ["Недвижимость","Квартиры, дома, участки","🏡","#e6eee5",["Квартиры на продажу","Квартиры в аренду","Комнаты","Дома и коттеджи","Дачи","Земельные участки","Коммерческая недвижимость","Гаражи и парковки"]],
@@ -491,6 +492,7 @@ const listingRegionSelect=listingForm.querySelector("#listingRegion");
 if(listingRegionSelect)listingRegionSelect.addEventListener("change",refreshListingLocationOptions);
 const listingAttributeDefinitions = {
 "Автомобили":[["make","Марка","text"],["model","Модель","text"],["year","Год","number"],["mileage","Пробег, км","number"],["fuel","Топливо","select","Бензин|Дизель|Гибрид|Электро|Газ"],["gearbox","Коробка передач","select","Механика|Автомат|Робот|Вариатор"],["engine","Объём двигателя","text"]],
+"Автозапчасти и аксессуары":[["part_type","Тип / название детали","text"],["vehicle_make","Марка автомобиля (если применимо)","text"],["vehicle_model","Модель автомобиля (если применимо)","text"],["part_number","Артикул / OEM (необязательно)","text"],["part_brand","Бренд детали (необязательно)","text"],["compatibility","Совместимость (необязательно)","text"]],
 "Электроника":[["device_type","Тип устройства","text"],["brand","Бренд","text"],["model","Модель","text"],["warranty","Гарантия","select","Есть|Нет"],["memory","Память / объём","text"]],
 "Одежда и обувь":[["audience","Для кого","select","Женская|Мужская|Детская|Унисекс"],["clothing_type","Тип товара","select","Одежда|Обувь|Верхняя одежда|Спортивная одежда|Бельё|Сумки и аксессуары|Спецодежда"],["size","Размер","text"],["brand","Бренд","text"],["material","Материал","text"],["color","Цвет","text"]],
 "Недвижимость":[["deal","Тип сделки","select","Продажа|Долгосрочная аренда|Посуточная аренда"],["property_type","Тип недвижимости","select","Квартира|Комната|Дом или коттедж|Дача|Земельный участок|Коммерческая недвижимость|Гараж или парковка"],["rooms","Количество комнат","number"],["area","Площадь, м²","number"],["floor","Этаж","text"],["renovation","Ремонт","text"]],
@@ -546,6 +548,12 @@ function refreshListingAttributeOptions(){
     if(make)setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
     if(model)fillListingVehicleModelOptions(model,make?.value||"");
   }
+  if(category==="Автозапчасти и аксессуары"){
+    const make=attributeHost.querySelector('[data-listing-attribute="vehicle_make"]');
+    const model=attributeHost.querySelector('[data-listing-attribute="vehicle_model"]');
+    if(make)setListingSelectOptions(make,"Любая марка",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),false);
+    if(model)fillListingVehicleModelOptions(model,make?.value||"");
+  }
   if(category==="Электроника"){
     const type=attributeHost.querySelector('[data-listing-attribute="device_type"]');
     const brand=attributeHost.querySelector('[data-listing-attribute="brand"]');
@@ -574,6 +582,7 @@ function renderListingAttributes(category){
   definitions.forEach(([key,label,type,options])=>{
     const wrap=document.createElement("label");wrap.textContent=label;
     const catalogSelect=(category==="Автомобили"&&(key==="make"||key==="model"))||
+      (category==="Автозапчасти и аксессуары"&&["vehicle_make","vehicle_model"].includes(key))||
       (category==="Электроника"&&["device_type","brand","model"].includes(key))||
       (category==="Одежда и обувь"&&["brand","size"].includes(key));
     const field=(type==="select"||catalogSelect)?document.createElement("select"):document.createElement("input");
@@ -591,6 +600,13 @@ function renderListingAttributes(category){
     const make=grid.querySelector('[data-listing-attribute="make"]');
     const model=grid.querySelector('[data-listing-attribute="model"]');
     setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    fillListingVehicleModelOptions(model,"");
+    make.addEventListener("change",()=>fillListingVehicleModelOptions(model,make.value));
+  }
+  if(category==="Автозапчасти и аксессуары"){
+    const make=grid.querySelector('[data-listing-attribute="vehicle_make"]');
+    const model=grid.querySelector('[data-listing-attribute="vehicle_model"]');
+    setListingSelectOptions(make,"Любая марка",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),false);
     fillListingVehicleModelOptions(model,"");
     make.addEventListener("change",()=>fillListingVehicleModelOptions(model,make.value));
   }
