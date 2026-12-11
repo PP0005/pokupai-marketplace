@@ -69,7 +69,7 @@ function fillListingCityOptions(select,regionName,districtName=""){
   if(!select)return;
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
-  const district=marketDistricts.find(item=>item.name===districtName);
+  const district=marketDistricts.find(item=>item.name===districtName&&item.parent_code===region?.code);
   let rows=region&&district?marketCities.filter(item=>item.parent_code===district.code):[];
   select.replaceChildren(new Option(!region?"Сначала выберите область":!districtName?"Сначала выберите район":"Выберите населённый пункт",""));
   rows.forEach(city=>select.add(new Option(city.name,city.name)));
