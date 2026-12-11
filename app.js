@@ -60,7 +60,7 @@ function fillListingDistrictOptions(select,regionName){
   const current=select.value;
   const region=marketRegions.find(item=>item.name===regionName);
   const rows=region?marketDistricts.filter(item=>item.parent_code===region.code):[];
-  select.replaceChildren(new Option(regionName?"Любой район":"Сначала выберите область",""));
+  select.replaceChildren(new Option(regionName?"Выберите район":"Сначала выберите область",""));
   rows.forEach(item=>select.add(new Option(item.name,item.name)));
   select.disabled=!region||!rows.length;
   if(current&&rows.some(item=>item.name===current))select.value=current;
