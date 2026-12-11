@@ -57,7 +57,7 @@ function showCategory(categoryName){
   }));
   categoryView.scrollIntoView({behavior:"smooth",block:"start"});
 }
-categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
+if(!grid.children.length) categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
   <button class="category-card" type="button" data-category="${c[0]}" aria-label="Открыть категорию ${c[0]}">
     <span class="category-visual" style="background:${c[3]}">${c[2]}</span>
     <span class="category-name">${c[0]}</span>
