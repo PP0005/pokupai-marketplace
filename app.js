@@ -227,10 +227,34 @@ document.querySelector("#searchForm").addEventListener("submit",e=>{
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
 document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener("click",()=>search(b.textContent.trim())));
-["loginBtn","sellBtn","sellBtn2"].forEach(id=>{
+const listingDialog=document.querySelector("#listingDialog");
+function openListingForm(category=""){
+  if(category)document.querySelector("#listingCategory").value=category;
+  if(location.hostname.endsWith("github.io")){
+    notify("Форма отправки объявлений работает на Netlify. Откройте сайт через Netlify.");
+  }
+  listingDialog.showModal();
+}
+["sellBtn","sellBtn2"].forEach(id=>{
   const button=document.getElementById(id);
-  if(button)button.addEventListener("click",()=>notify("Регистрация и публикация объявлений появятся на следующем этапе."));
+  if(button)button.addEventListener("click",()=>openListingForm());
 });
+document.querySelector("#postInCategory")?.addEventListener("click",()=>openListingForm(c[0]));
+document.querySelector("#closeListingDialog").addEventListener("click",()=>listingDialog.close());
+listingDialog.addEventListener("click",event=>{
+  if(event.target===listingDialog)listingDialog.close();
+});
+const listingForm=listingDialog.querySelector("form");
+listingForm.addEventListener("submit",event=>{
+  if(location.hostname.endsWith("github.io")){
+    event.preventDefault();
+    notify("Для приёма объявлений сайт должен быть открыт через Netlify.");
+  }
+});
+if(new URLSearchParams(location.search).get("listing")==="sent"){
+  notify("Объявление отправлено на проверку. Спасибо!");
+  history.replaceState({}, "", location.pathname+"#featured");
+}
 const menuButton=document.querySelector("#menuBtn");
 const mainNav=document.querySelector("#mainNav");
 menuButton.addEventListener("click",()=>{
