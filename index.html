@@ -7,14 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a>
-  <nav class="main-nav"><a href="#categories">Категории</a><a href="#featured">Объявления</a><a href="#how">Как это работает</a></nav>
-  <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn">＋ Подать объявление</button></div>
-  <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button>
+  <a class="brand" href="#" aria-label="ПОКУПАЙ — на главную"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a>
+  <nav class="main-nav" id="mainNav" aria-label="Главная навигация">
+    <a class="nav-link" href="#categories"><span class="nav-icon">▦</span>Категории</a>
+    <a class="nav-link" href="#featured"><span class="nav-icon">◇</span>Объявления</a>
+    <a class="nav-link" href="#how"><span class="nav-icon">ⓘ</span>Как это работает</a>
+  </nav>
+  <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn"><span>＋</span> Подать объявление</button></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <main>
 <section class="hero">
@@ -103,5 +107,5 @@
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body></html>
