@@ -1,16 +1,24 @@
 (()=> {
-const root=document.querySelector("#listingPageContent");
+const params=new URLSearchParams(location.search);
+const id=params.get("listing");
+if(!id)return;
+const main=document.querySelector("main");
+if(!main)return;
+main.replaceChildren();
+const page=document.createElement("section");
+page.className="listing-page";
+page.innerHTML='<a class="listing-back" href="index.html#featured">← Назад к объявлениям</a><div id="listingPageContent" class="listing-page-content"><div class="listing-page-loading">Загружаем объявление…</div></div>';
+main.append(page);
+const root=page.querySelector("#listingPageContent");
 const config=window.POKUPAI_CONFIG||{};
-const id=new URLSearchParams(location.search).get("id");
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const price=(v,n)=>v===0?"Бесплатно":v!==null&&v!==undefined&&v!==""?new Intl.NumberFormat("ru-BY").format(Number(v))+" BYN":n||"Цена договорная";
 function fail(message){root.innerHTML='<div class="listing-page-error"><h1>Не удалось открыть объявление</h1><p>'+esc(message)+'</p><a class="sell-btn" href="index.html#featured">Вернуться к объявлениям</a></div>';}
 async function start(){
- if(!id){fail("Не указан номер объявления.");return;}
  if(!config.supabaseUrl||!config.supabaseAnonKey){fail("Не настроено подключение к базе данных.");return;}
  try{
-  const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,attributes,created_at",id:"eq."+id,status:"eq.published"});
-  const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?"+params.toString(),{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+  const query=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,attributes,created_at",id:"eq."+id,status:"eq.published"});
+  const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?"+query.toString(),{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
   if(!response.ok)throw new Error("Ошибка загрузки. Попробуйте обновить страницу.");
   const rows=await response.json();
   if(!rows.length){fail("Объявление не найдено или ещё не опубликовано.");return;}
