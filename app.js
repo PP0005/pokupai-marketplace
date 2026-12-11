@@ -25,6 +25,7 @@ const categoryView=document.querySelector("#categoryView");
 const toast=document.querySelector("#toast");
 const marketCatalogConfig=window.POKUPAI_CONFIG||{};
 let marketCities=[];
+let marketVehicleModels=[];
 async function readMarketCatalog(table,query){
   if(!marketCatalogConfig.supabaseUrl||!marketCatalogConfig.supabaseAnonKey)return [];
   const url=marketCatalogConfig.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+table+"?"+query;
@@ -41,10 +42,11 @@ function fillCityOptions(select){
 }
 async function loadMarketCatalogs(){
   try{
-    const [categoryRows,locationRows,makeRows]=await Promise.all([
+    const [categoryRows,locationRows,makeRows,modelRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
-      readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc")
+      readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
+      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc")
     ]);
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
@@ -56,9 +58,20 @@ async function loadMarketCatalogs(){
     fillCityOptions(document.querySelector("#citySelect"));
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
     window.POKUPAI_VEHICLE_MAKES=makeRows;
+    marketVehicleModels=modelRows;
     const autoMake=document.querySelector("#autoMake");
     if(autoMake)fillVehicleMakeOptions(autoMake);
+    const autoModel=document.querySelector("#autoModel");
+    if(autoModel)fillVehicleModelOptions(autoModel,autoMake?.value||"");
   }catch(error){console.warn("Справочники ПОКУПАЙ не загружены:",error);}
+}
+function fillVehicleModelOptions(select,makeName){
+  if(!select)return;
+  const current=select.value;
+  const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
+  select.replaceChildren(new Option(makeName?"Выберите модель":"Сначала выберите марку",""));
+  if(make)marketVehicleModels.filter(model=>model.make_slug===make.slug).forEach(model=>select.add(new Option(model.name,model.name)));
+  if(current)select.value=current;
 }
 function fillVehicleMakeOptions(select){
   const current=select.value;
@@ -96,7 +109,7 @@ function showCategory(categoryName){
       <div class="auto-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Подберите автомобиль</h3><p>Укажите основные параметры, чтобы сузить выбор.</p></div><span class="auto-filter-badge">АВТО</span></div>
       <div class="auto-filter-grid">
         <label>Марка<select id="autoMake"><option value="">Любая марка</option></select></label>
-        <label>Модель<input id="autoModel" type="text" placeholder="Например, 3 Series"></label>
+        <label>Модель<select id="autoModel" disabled><option value="">Сначала выберите марку</option></select></label>
         <label>Цена от, BYN<input id="autoPriceMin" type="number" min="0" placeholder="Любая"></label>
         <label>Цена до, BYN<input id="autoPriceMax" type="number" min="0" placeholder="Любая"></label>
         <label>Год от<select id="autoYear"><option value="">Любой год</option>${Array.from({length:35},(_,i)=>2026-i).map(y=>`<option>${y}</option>`).join("")}</select></label>
@@ -253,7 +266,12 @@ function showCategory(categoryName){
   fillCityOptions(categoryView.querySelector("#categoryCity"));
   if(c[0]==="Электроника")fillCityOptions(categoryView.querySelector("#electronicsCity"));
   const autoMakeSelect=categoryView.querySelector("#autoMake");
-  if(autoMakeSelect)fillVehicleMakeOptions(autoMakeSelect);
+  if(autoMakeSelect){
+    fillVehicleMakeOptions(autoMakeSelect);
+    const autoModelSelect=categoryView.querySelector("#autoModel");
+    fillVehicleModelOptions(autoModelSelect,autoMakeSelect.value);
+    autoMakeSelect.addEventListener("change",()=>fillVehicleModelOptions(autoModelSelect,autoMakeSelect.value));
+  }
   categoryView.scrollIntoView({behavior:"smooth",block:"start"});
 }
 if(!grid.children.length) categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
