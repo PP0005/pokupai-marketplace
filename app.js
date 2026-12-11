@@ -343,8 +343,10 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
   const params=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
   ["category","region","district","city","subcategory","offer_type"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
-  if(filters.priceMin)params.set("price","gte."+Number(filters.priceMin));
-  if(filters.priceMax)params.set("price","lte."+Number(filters.priceMax));
+  const priceRules=[];
+  if(filters.priceMin)priceRules.push("price.gte."+Number(filters.priceMin));
+  if(filters.priceMax)priceRules.push("price.lte."+Number(filters.priceMax));
+  if(priceRules.length)params.set("and","("+priceRules.join(",")+")");
   if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
   if(filters.sort==="Сначала дороже")params.set("order","price.desc.nullslast");
   try{
