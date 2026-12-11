@@ -1421,7 +1421,8 @@ on conflict (code) do nothing;
 
 -- Активируем ранее заведённые записи, если они были отключены.
 update public.market_locations set is_active = true
-where code like 'BY-%';
+where code like 'BY-%'
+  and code <> 'BY-MI-ZHODINO-D';
 
 -- Контроль: количество записей по типам и областям.
 select location_type, count(*) as rows
