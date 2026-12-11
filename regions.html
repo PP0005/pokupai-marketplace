@@ -23,23 +23,78 @@
 <button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <main><section class="regions-section" id="regions">
-<div class="section-heading"><div><div class="eyebrow">ПОИСК РЯДОМ</div><h2>Навигация по регионам Беларуси</h2><p class="section-lead">Выберите область и район, чтобы искать объявления поблизости.</p></div></div>
-<div class="regions-grid">
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">М</span><div><h3>Минская область</h3><p>Минск и населённые пункты области</p></div></div><select data-region-select="Минская область" aria-label="Район Минской области"><option value="">Выберите район</option><option>Минский район</option><option>Борисовский район</option><option>Молодечненский район</option><option>Солигорский район</option><option>Слуцкий район</option><option>Несвижский район</option><option>Логойский район</option></select><button type="button" data-region-search="Минская область">Искать в области <span>→</span></button></article>
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">Б</span><div><h3>Брестская область</h3><p>Брест, города и районы области</p></div></div><select data-region-select="Брестская область" aria-label="Район Брестской области"><option value="">Выберите район</option><option>Брестский район</option><option>Барановичский район</option><option>Пинский район</option><option>Кобринский район</option><option>Лунинецкий район</option><option>Ивановский район</option></select><button type="button" data-region-search="Брестская область">Искать в области <span>→</span></button></article>
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">М</span><div><h3>Могилёвская область</h3><p>Могилёв, Бобруйск и районы</p></div></div><select data-region-select="Могилёвская область" aria-label="Район Могилёвской области"><option value="">Выберите район</option><option>Могилёвский район</option><option>Бобруйский район</option><option>Осиповичский район</option><option>Горецкий район</option><option>Кричевский район</option><option>Шкловский район</option></select><button type="button" data-region-search="Могилёвская область">Искать в области <span>→</span></button></article>
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">Г</span><div><h3>Гродненская область</h3><p>Гродно, Лида и районы области</p></div></div><select data-region-select="Гродненская область" aria-label="Район Гродненской области"><option value="">Выберите район</option><option>Гродненский район</option><option>Лидский район</option><option>Волковысский район</option><option>Слонимский район</option><option>Ошмянский район</option><option>Сморгонский район</option></select><button type="button" data-region-search="Гродненская область">Искать в области <span>→</span></button></article>
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">В</span><div><h3>Витебская область</h3><p>Витебск, Орша, Полоцк и районы</p></div></div><select data-region-select="Витебская область" aria-label="Район Витебской области"><option value="">Выберите район</option><option>Витебский район</option><option>Оршанский район</option><option>Полоцкий район</option><option>Глубокский район</option><option>Лепельский район</option><option>Поставский район</option></select><button type="button" data-region-search="Витебская область">Искать в области <span>→</span></button></article>
-<article class="region-card"><div class="region-card-top"><span class="region-symbol">Г</span><div><h3>Гомельская область</h3><p>Гомель, Мозырь и районы области</p></div></div><select data-region-select="Гомельская область" aria-label="Район Гомельской области"><option value="">Выберите район</option><option>Гомельский район</option><option>Жлобинский район</option><option>Мозырский район</option><option>Речицкий район</option><option>Светлогорский район</option><option>Калинковичский район</option></select><button type="button" data-region-search="Гомельская область">Искать в области <span>→</span></button></article>
-</div>
-<div class="region-city-links"><span>Крупные города:</span><button type="button" data-region-city="Минск">Минск</button><button type="button" data-region-city="Брест">Брест</button><button type="button" data-region-city="Витебск">Витебск</button><button type="button" data-region-city="Гомель">Гомель</button><button type="button" data-region-city="Гродно">Гродно</button><button type="button" data-region-city="Могилёв">Могилёв</button></div>
+<div class="section-heading"><div><div class="eyebrow">ПОИСК РЯДОМ</div><h2>Навигация по регионам Беларуси</h2><p class="section-lead">Выберите область, район или населённый пункт. Для городов областного подчинения район не требуется.</p></div></div>
+<div class="regions-grid" id="regionsGrid" aria-live="polite"><p class="section-lead">Загружаем области и районы…</p></div>
+<div class="region-city-links" id="regionCityLinks"><label for="settlementSelect">Город, ПГТ или агрогородок:</label><select id="settlementSelect"><option value="">Выберите населённый пункт</option></select><button type="button" id="settlementGo" disabled>Найти объявления →</button></div>
+<p class="section-lead" id="regionsStatus" role="status"></p>
 </section></main>
 <footer><a class="brand" href="index.html"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
+<script src="backend-config.js"></script>
 <script>
 const menuButton=document.querySelector("#menuBtn"),mainNav=document.querySelector("#mainNav");
 menuButton.addEventListener("click",()=>{const open=menuButton.getAttribute("aria-expanded")==="true";menuButton.setAttribute("aria-expanded",String(!open));menuButton.setAttribute("aria-label",open?"Открыть меню":"Закрыть меню");mainNav.classList.toggle("is-open",!open);});
-document.querySelectorAll("[data-region-search]").forEach(button=>button.addEventListener("click",()=>{const region=button.dataset.regionSearch,select=document.querySelector('[data-region-select="'+region+'"]'),district=select?.value||"",params=new URLSearchParams({region});if(district)params.set("district",district);location.href="index.html?"+params.toString()+"#featured";}));
-document.querySelectorAll("[data-region-city]").forEach(button=>button.addEventListener("click",()=>{location.href="index.html?"+new URLSearchParams({city:button.dataset.regionCity}).toString()+"#featured";}));
-document.querySelectorAll("[data-region-select]").forEach(select=>select.addEventListener("change",()=>{if(select.value){const params=new URLSearchParams({region:select.dataset.regionSelect,district:select.value});location.href="index.html?"+params.toString()+"#featured";}}));
+const grid=document.querySelector("#regionsGrid");
+const status=document.querySelector("#regionsStatus");
+const settlementSelect=document.querySelector("#settlementSelect");
+const settlementGo=document.querySelector("#settlementGo");
+let settlementFilters={};
+settlementGo.addEventListener("click",()=>{if(settlementSelect.value)goToListings(settlementFilters);});
+settlementSelect.addEventListener("change",()=>{settlementGo.disabled=!settlementSelect.value;});
+const symbols={"Брестская область":"Б","Витебская область":"В","Гомельская область":"Г","Гродненская область":"Г","Минская область":"М","Могилёвская область":"М"};
+function goToListings(filters){const params=new URLSearchParams();Object.entries(filters).forEach(([key,value])=>{if(value)params.set(key,value);});location.href="index.html?"+params.toString()+"#featured";}
+function makeRegionCard(region,districts){
+ const card=document.createElement("article");card.className="region-card";
+ const top=document.createElement("div");top.className="region-card-top";
+ const symbol=document.createElement("span");symbol.className="region-symbol";symbol.textContent=symbols[region.name]||"⌖";
+ const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=region.name;
+ const description=document.createElement("p");description.textContent=districts.length+" районов";
+ heading.append(title,description);top.append(symbol,heading);
+ const select=document.createElement("select");select.setAttribute("aria-label","Район: "+region.name);
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Все районы области";select.append(placeholder);
+ districts.forEach(district=>{const option=document.createElement("option");option.value=district.name;option.textContent=district.name;select.append(option);});
+ const button=document.createElement("button");button.type="button";button.append(document.createTextNode("Искать в области "));
+ const arrow=document.createElement("span");arrow.textContent="→";button.append(arrow);
+ button.addEventListener("click",()=>goToListings({region:region.name,district:select.value}));
+ select.addEventListener("change",()=>{if(select.value)goToListings({region:region.name,district:select.value});});
+ card.append(top,select,button);return card;
+}
+async function loadRegions(){
+ const config=window.POKUPAI_CONFIG||{};
+ if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error("Не настроено подключение к справочнику.");
+ const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order,administrative_subordination&is_active=eq.true&order=sort_order.asc";
+ let response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+ if(!response.ok){
+   const legacyUrl=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=sort_order.asc";
+   response=await fetch(legacyUrl,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+ }
+ if(!response.ok)throw new Error("Не удалось загрузить справочник регионов.");
+ const rows=await response.json();
+ const regions=rows.filter(row=>row.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
+ const districts=rows.filter(row=>row.location_type==="district"&&row.code!=="BY-MI-ZHODINO-D");
+ const settlements=rows.filter(row=>["city","urban_settlement","agro_town"].includes(row.location_type));
+ if(!regions.length)throw new Error("В справочнике пока нет областей.");
+ grid.replaceChildren();
+ regions.forEach(region=>grid.append(makeRegionCard(region,districts.filter(d=>d.parent_code===region.code).sort((a,b)=>a.name.localeCompare(b.name,"ru")))));
+ settlementSelect.replaceChildren(new Option("Выберите населённый пункт",""));
+ const byCode=new Map(rows.map(row=>[row.code,row]));
+ const regionalCityCodes=new Set(["BY-BR-BREST","BY-BR-BARANOVICHI","BY-BR-PINSK","BY-VI-VITEBSK","BY-VI-NOVOPOLOTSK","BY-HO-GOMEL","BY-HR-GRODNO","BY-MO-MOGILEV","BY-MO-BOBRUISK","BY-MI-ZHODINO","BY-MI-MINSK"]);
+ const ancestor=(item,type)=>{let current=item;for(let depth=0;depth<8&&current?.parent_code;depth++){current=byCode.get(current.parent_code);if(current?.location_type===type)return current;}return null;};
+ settlements.sort((a,b)=>a.name.localeCompare(b.name,"ru")).forEach(place=>{
+   const parent=byCode.get(place.parent_code);
+   const district=parent?.location_type==="district"?parent:ancestor(parent,"district");
+   const region=district?byCode.get(district.parent_code):(parent?.location_type==="region"?parent:ancestor(parent,"region"));
+   let filters={city:place.name};
+   if(district&&!regionalCityCodes.has(place.code)){if(region)filters.region=region.name;filters.district=district.name;}
+   else if(region)filters.region=region.name;
+   else if(parent?.location_type==="country"&&place.administrative_subordination==="republican")delete filters.region;
+   const typeLabel=place.location_type==="urban_settlement"?" — ПГТ":place.location_type==="agro_town"?" — агрогородок":"";
+   const option=new Option(place.name+typeLabel,place.code);
+   option.dataset.filters=JSON.stringify(filters);
+   settlementSelect.add(option);
+ });
+ settlementSelect.addEventListener("change",()=>{const option=settlementSelect.selectedOptions[0];settlementFilters=option?.dataset.filters?JSON.parse(option.dataset.filters):{};});
+ status.textContent="";
+}
+loadRegions().catch(error=>{console.error(error);grid.replaceChildren();status.textContent=error.message+" Обновите страницу позже.";});
 </script>
 </body></html>

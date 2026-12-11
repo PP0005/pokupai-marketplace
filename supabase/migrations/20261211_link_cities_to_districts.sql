@@ -1,17 +1,9 @@
--- Связь населённых пунктов с районами для каскадного выбора в форме объявления.
--- Минск и Жодино — отдельные городские административные единицы, не районы.
-insert into public.market_locations (code,name,location_type,parent_code,sort_order)
-values
-('BY-MI-MINSK-D','г. Минск','district','BY-MI',0),
-('BY-MI-ZHODINO-D','г. Жодино','district','BY-MI',23)
-on conflict (code) do nothing;
+-- Минск и города областного подчинения не создаются как фиктивные районы.
 
 update public.market_locations as city
 set parent_code = mapping.district_code
 from (values
-('BY-BR-BREST','BY-BR-BREST-D'),
-('BY-BR-BARANOVICHI','BY-BR-BARANOVICHI-D'),
-('BY-BR-PINSK','BY-BR-PINSK-D'),
+
 ('BY-BR-KOBRIN','BY-BR-KOBRIN-D'),
 ('BY-BR-BEREZA','BY-BR-BEREZA-D'),
 ('BY-BR-GANCEVICHI','BY-BR-GANCEVICHI-D'),
@@ -29,10 +21,10 @@ from (values
 ('BY-BR-TELOKHANY','BY-BR-IVATSEVICHI-D'),
 ('BY-BR-ANTOPOL','BY-BR-DROGICHIN-D'),
 ('BY-BR-DOMACHEVO','BY-BR-BREST-D'),
-('BY-VI-VITEBSK','BY-VI-VITEBSK-D'),
+
 ('BY-VI-ORSHA','BY-VI-ORSHA-D'),
 ('BY-VI-POLOTSK','BY-VI-POLOTSK-D'),
-('BY-VI-NOVOPOLOTSK','BY-VI-POLOTSK-D'),
+
 ('BY-VI-BESHENKOVICHI','BY-VI-BESHENKOVICHI-D'),
 ('BY-VI-BRASLAV','BY-VI-BRASLAV-D'),
 ('BY-VI-VERHNE-DVIN','BY-VI-VERHNE-DVIN-D'),
@@ -50,7 +42,7 @@ from (values
 ('BY-VI-CHASHNIKI','BY-VI-CHASHNIKI-D'),
 ('BY-VI-SHAROVSHCHINA','BY-VI-SHARKOVSHCHINA-D'),
 ('BY-VI-SHUMILINO','BY-VI-SHUMILINO-D'),
-('BY-HO-GOMEL','BY-HO-GOMEL-D'),
+
 ('BY-HO-MOZYR','BY-HO-MOZYR-D'),
 ('BY-HO-ZHLOBIN','BY-HO-ZHLOBIN-D'),
 ('BY-HO-RECHITSA','BY-HO-RECHITSA-D'),
@@ -72,7 +64,7 @@ from (values
 ('BY-HO-CHECHERSK','BY-HO-CHECHERSK-D'),
 ('BY-HO-TUROV','BY-HO-ZHITKOVICHI-D'),
 ('BY-HO-VASILIEVICHI','BY-HO-RECHITSA-D'),
-('BY-HR-GRODNO','BY-HR-GRODNO-D'),
+
 ('BY-HR-LIDA','BY-HR-LIDA-D'),
 ('BY-HR-VOLKOVYSK','BY-HR-VOLKOVYSK-D'),
 ('BY-HR-SLONIM','BY-HR-SLONIM-D'),
@@ -92,7 +84,7 @@ from (values
 ('BY-HR-SHCHUCHIN','BY-HR-SHCHUCHIN-D'),
 ('BY-HR-SKIDEL','BY-HR-GRODNO-D'),
 ('BY-HR-SOPOTSKIN','BY-HR-GRODNO-D'),
-('BY-MI-MINSK','BY-MI-MINSK-D'),
+
 ('BY-MI-BORISOV','BY-MI-BORISOV-D'),
 ('BY-MI-MOLODECHNO','BY-MI-MOLODECHNO-D'),
 ('BY-MI-SOLIGORSK','BY-MI-SOLIGORSK-D'),
@@ -114,11 +106,10 @@ from (values
 ('BY-MI-STOLBTSY','BY-MI-STOLBTSY-D'),
 ('BY-MI-UZDA','BY-MI-UZDA-D'),
 ('BY-MI-CHERVEN','BY-MI-CHERVEN-D'),
-('BY-MI-ZHODINO','BY-MI-ZHODINO-D'),
+
 ('BY-MI-FANIPAL','BY-MI-DZERZHINSK-D'),
 ('BY-MI-ZASLAVL','BY-MI-MINSK-D'),
-('BY-MO-MOGILEV','BY-MO-MOGILEV-D'),
-('BY-MO-BOBRUISK','BY-MO-BOBRUISK-D'),
+
 ('BY-MO-OSIPOVICHI','BY-MO-OSIPOVICHI-D'),
 ('BY-MO-KRICHEV','BY-MO-KRICHEV-D'),
 ('BY-MO-BELYNICHI','BY-MO-BELYNICHI-D'),
@@ -142,13 +133,12 @@ from (values
 where city.code=mapping.city_code
   and city.location_type='city';
 
--- Контроль: все активные города должны ссылаться на активный район.
-select count(*) as cities_without_district
+-- Контроль: города могут быть дочерними элементами района или области.
+select count(*) as cities_without_valid_parent
 from public.market_locations city
-left join public.market_locations district
-  on district.code=city.parent_code
- and district.location_type='district'
- and district.is_active=true
+left join public.market_locations parent
+  on parent.code=city.parent_code
+ and parent.is_active=true
 where city.location_type='city'
   and city.is_active=true
-  and district.code is null;
+  and (parent.code is null or parent.location_type not in ('region','district','country'));
