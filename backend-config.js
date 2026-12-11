@@ -2,5 +2,5 @@
 // Never put a service_role key or other secret in this file.
 window.POKUPAI_CONFIG = {
   supabaseUrl: "https://qzreihfnedcjkrezbrkm.supabase.co",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "sb_publishable_nr3ZGzWNFWfpNyF_lELfvA_2UvaxiqV"
 };
