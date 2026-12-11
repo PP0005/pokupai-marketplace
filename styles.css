@@ -489,9 +489,11 @@ footer{width:100%;padding:28px max(24px,calc((100vw - var(--content))/2));displa
 .region-card button:hover{background:#12583f}
 .region-card button span{font-size:17px}
 .region-city-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:22px;padding:17px 19px;border:1px solid #e3ebe4;border-radius:14px;background:#fff}
-.region-city-links>span{margin-right:5px;color:#738176;font-size:12px;font-weight:800}
-.region-city-links button{padding:8px 13px;border:1px solid #e3ebe4;border-radius:999px;background:#f8faf8;color:#3e6149;font-size:12px;font-weight:750;cursor:pointer}
-.region-city-links button:hover{border-color:#9cbea4;background:#edf6ee}
+.region-city-links>span,.region-city-links>label{margin-right:5px;color:#738176;font-size:12px;font-weight:800}
+.region-city-links select{flex:1 1 260px;min-width:min(100%,260px);max-width:460px;height:42px;padding:0 12px;border:1px solid #dfe8e1;border-radius:10px;background:#fff;color:#2c4033;font:inherit;font-size:12px}
+.region-city-links button{padding:10px 15px;border:0;border-radius:10px;background:#176b50;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.region-city-links button:hover:not(:disabled){background:#12583f}
+.region-city-links button:disabled{opacity:.5;cursor:not-allowed}
 .extra-filter-panel{margin:28px 0 34px;padding:26px;border:1px solid #e1eae2;border-radius:20px;background:linear-gradient(135deg,#f5f9f4 0%,#fff 72%);box-shadow:0 8px 24px rgba(28,57,39,.045)}
 .extra-filter-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
 .extra-filter-heading h3{margin:7px 0 4px;font-size:23px;line-height:1.2;color:#20382b}
