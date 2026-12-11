@@ -444,7 +444,8 @@ function openListingDetails(item){
     const val=document.createElement("strong");val.textContent=String(value);
     row.append(name,val);attrs.append(row);
   });
-  listingDetailDialog.showModal();
+  listingDetailDialog.hidden=false;
+  document.body.classList.add("listing-detail-open");
 }
 document.addEventListener("keydown",event=>{
   if((event.key==="Enter"||event.key===" ")&&event.target.matches(".listing-card[data-listing-id]")){
@@ -453,8 +454,10 @@ document.addEventListener("keydown",event=>{
     if(item)openListingDetails(item);
   }
 });
-document.querySelector("#closeListingDetail").addEventListener("click",()=>listingDetailDialog.close());
-listingDetailDialog.addEventListener("click",event=>{if(event.target===listingDetailDialog)listingDetailDialog.close();});
+function closeListingDetails(){listingDetailDialog.hidden=true;document.body.classList.remove("listing-detail-open");}
+document.querySelector("#closeListingDetail").addEventListener("click",closeListingDetails);
+listingDetailDialog.addEventListener("click",event=>{if(event.target===listingDetailDialog)closeListingDetails();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&listingDetailDialog&&!listingDetailDialog.hidden)closeListingDetails();});
 
 async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
