@@ -124,7 +124,9 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-MO-HOTIMSK-D','Хотимский район','district','BY-MO',16),
 ('BY-MO-CHAUSY-D','Чаусский район','district','BY-MO',17),
 ('BY-MO-CHERIKOV-D','Чериковский район','district','BY-MO',18),
-('BY-MO-SHKLOV-D','Шкловский район','district','BY-MO',19)
+('BY-MO-SHKLOV-D','Шкловский район','district','BY-MO',19),
+('BY-MO-BOBRUISK-D','Бобруйский район','district','BY-MO',20),
+('BY-MO-MOGILEV-D','Могилёвский район','district','BY-MO',21)
 on conflict (code) do nothing;
 
 -- Дополнительные города и городские посёлки для выбора места в объявлении.
@@ -144,7 +146,6 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-BR-PRUZHANY','Пружаны','city','BY-BR',15),
 ('BY-BR-STOLIN','Столин','city','BY-BR',16),
 ('BY-BR-BELOOZERSK','Белоозёрск','city','BY-BR',17),
-('BY-BR-IVE','Ивацевичи','city','BY-BR',18),
 ('BY-BR-TELOKHANY','Телеханы','city','BY-BR',19),
 ('BY-BR-ANTOPOL','Антополь','city','BY-BR',20),
 ('BY-BR-DOMACHEVO','Домачево','city','BY-BR',21),
@@ -166,9 +167,6 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-VI-CHASHNIKI','Чашники','city','BY-VI',19),
 ('BY-VI-SHAROVSHCHINA','Шарковщина','city','BY-VI',20),
 ('BY-VI-SHUMILINO','Шумилино','city','BY-VI',21),
-('BY-VI-BOBR','Боровуха','city','BY-VI',22),
-('BY-VI-OSVEYA','Освея','city','BY-VI',23),
-('BY-VI-URBAN','Урбаны','city','BY-VI',24),
 -- Гомельская область
 ('BY-HO-BRAGIN','Брагин','city','BY-HO',5),
 ('BY-HO-BUDA-KOSHELEVO','Буда-Кошелёво','city','BY-HO',6),
@@ -226,7 +224,6 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-MI-ZHODINO','Жодино','city','BY-MI',23),
 ('BY-MI-FANIPAL','Фаниполь','city','BY-MI',24),
 ('BY-MI-ZASLAVL','Заславль','city','BY-MI',25),
-('BY-MI-SOLIGORSK-OLD','Солигорск','city','BY-MI',26),
 -- Могилёвская область
 ('BY-MO-BELYNICHI','Белыничи','city','BY-MO',5),
 ('BY-MO-BYKHOV','Быхов','city','BY-MO',6),
