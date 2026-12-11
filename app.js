@@ -206,7 +206,7 @@ grid.addEventListener("click",e=>{
 });
 extra.addEventListener("click",e=>{
   const button=e.target.closest("[data-special]");
-  if(button){const types={"Отдам бесплатно":"free","Обмен":"swap","Распродажа":"sale","Срочно продаю":"urgent"};document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});loadListings({offer_type:types[button.dataset.special]||"sale"});}
+  if(button){const types={"Отдам бесплатно":"free","Обмен":"swap","Распродажа":"discount","Срочно продаю":"urgent"};document.querySelector("#featured").scrollIntoView({behavior:"smooth",block:"start"});loadListings({offer_type:types[button.dataset.special]||"sale"});}
 });
 function search(term,filters={}){
   document.querySelector("#searchInput").value=term||"";
