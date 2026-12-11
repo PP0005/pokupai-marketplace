@@ -46,7 +46,7 @@ async function loadMarketCatalogs(){
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc")
+      readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];})
     ]);
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
@@ -71,6 +71,7 @@ function fillVehicleModelOptions(select,makeName){
   const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
   select.replaceChildren(new Option(makeName?"Выберите модель":"Сначала выберите марку",""));
   if(make)marketVehicleModels.filter(model=>model.make_slug===make.slug).forEach(model=>select.add(new Option(model.name,model.name)));
+  select.disabled=!make||!marketVehicleModels.some(model=>model.make_slug===make.slug);
   if(current)select.value=current;
 }
 function fillVehicleMakeOptions(select){
