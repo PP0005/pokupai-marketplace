@@ -67,7 +67,7 @@ where is_active=true
 order by case location_type when 'country' then 0 when 'region' then 1 else 2 end,
          sort_order,name;
 
--- 7. Старые технические районы Минска и Жодино должны быть выключены.
+-- 7. Минский район должен оставаться активным; технический узел Жодино — выключенным.
 select code,name,location_type,parent_code,is_active
 from public.market_locations
 where code in ('BY-MI-MINSK-D','BY-MI-ZHODINO-D');
