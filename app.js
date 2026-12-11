@@ -96,6 +96,7 @@ async function loadMarketCatalogs(){
         const old=categories.find(item=>item[0]===row.name)||[];
         return [row.name,row.description||old[1]||"",row.icon||old[2]||"📦",old[3]||"#e8ece3",Array.isArray(row.subcategories)?row.subcategories:old[4]||[]];
       });
+      refreshListingCategoryOptions();
     }
     marketLocations=locationRows;
     marketRegions=locationRows.filter(item=>item.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
@@ -474,7 +475,7 @@ const loginButton=document.querySelector("#loginBtn");
 if(loginButton)loginButton.addEventListener("click",()=>notify("Личный кабинет пока находится в разработке."));
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
-  if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);}
+  if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);refreshListingSubcategories();}
   listingDialog.showModal();
 }
 ["sellBtn","sellBtn2"].forEach(id=>{
@@ -616,7 +617,30 @@ function renderListingAttributes(category){
   }
 }
 const listingCategory=document.querySelector("#listingCategory");
-listingCategory.addEventListener("change",()=>renderListingAttributes(listingCategory.value));
+const listingSubcategory=document.querySelector("#listingSubcategory");
+function refreshListingCategoryOptions(){
+  if(!listingCategory)return;
+  const current=listingCategory.value;
+  listingCategory.replaceChildren(new Option("Выберите категорию",""));
+  categories.forEach(category=>listingCategory.add(new Option(category[0],category[0])));
+  if(current)listingCategory.value=current;
+  refreshListingSubcategories();
+}
+function refreshListingSubcategories(){
+  if(!listingSubcategory)return;
+  const current=listingSubcategory.value;
+  const category=categories.find(item=>item[0]===listingCategory?.value);
+  const values=category?.[4]||[];
+  listingSubcategory.replaceChildren(new Option(values.length?"Выберите подкатегорию":"Сначала выберите категорию",""));
+  values.forEach(value=>listingSubcategory.add(new Option(value,value)));
+  listingSubcategory.disabled=!values.length;
+  if(current&&values.includes(current))listingSubcategory.value=current;
+}
+listingCategory.addEventListener("change",()=>{
+  renderListingAttributes(listingCategory.value);
+  refreshListingSubcategories();
+});
+refreshListingCategoryOptions();
 refreshListingLocationOptions();
 
 const listingSubmitStatus=document.createElement("div");
@@ -670,6 +694,9 @@ listingForm.addEventListener("submit",async event=>{
       throw new Error("Ошибка сохранения ("+response.status+"): "+(detail||"проверьте настройки таблицы и доступ").slice(0,300));
     }
     listingForm.reset();
+    refreshListingLocationOptions();
+    refreshListingSubcategories();
+    renderListingAttributes("");
     listingSubmitStatus.hidden=true;
     listingDialog.close();
     notify("Объявление отправлено на модерацию. Спасибо!");
