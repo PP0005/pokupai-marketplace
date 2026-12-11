@@ -407,7 +407,6 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
   if(!items.length){const empty=document.createElement("div");empty.className="listing-empty";empty.textContent="Пока нет опубликованных объявлений по этому запросу. Попробуйте изменить поиск или вернитесь позже.";target.append(empty);return;}
   items.forEach(item=>{
     const card=document.createElement("article");card.className="listing-card";card.dataset.listingId=String(item.id);card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Открыть объявление: "+(item.title||"Объявление"));
-    card.addEventListener("click",()=>openListingDetails(item));
     const photo=document.createElement("div");photo.className="listing-photo";
     if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
     else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
@@ -421,6 +420,14 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
 }
 
 const listingDetailDialog=document.querySelector("#listingDetailDialog");
+document.addEventListener("click",event=>{
+  const card=event.target instanceof Element?event.target.closest(".listing-card[data-listing-id]"):null;
+  if(!card)return;
+  const item=listingById.get(card.dataset.listingId);
+  if(!item)return;
+  event.preventDefault();
+  openListingDetails(item);
+},true);
 function openListingDetails(item){
   if(!listingDetailDialog||!item)return;
   const photo=listingDetailDialog.querySelector("#listingDetailPhoto");
