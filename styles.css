@@ -30,8 +30,8 @@ h1 em{color:#176b50}
 .listing-card{border:1px solid #e6ece7;border-radius:16px;overflow:hidden;background:#fff;transition:transform .2s,box-shadow .2s}
 .listing-card:hover{transform:translateY(-5px);box-shadow:0 16px 35px #183d2815}
 .listing-photo{height:190px;position:relative;background-size:cover;background-position:center}
-.photo-phone{background-image:url('https://images.unsplash.com/photo-151170邸?auto=format&fit=crop&w=700&q=80'),linear-gradient(135deg,#dce8e7,#b6c8c3)}
-.photo-phone{background-image:url('https://images.unsplash.com/photo-151170邸?auto=format&fit=crop&w=700&q=80')}
+.photo-phone{background-image:url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80'),linear-gradient(135deg,#dce8e7,#b6c8c3)}
+.photo-phone{background-image:url('https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80')}
 .photo-sofa{background-image:url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=80')}
 .photo-bike{background-image:url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=700&q=80')}
 .photo-car{background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=700&q=80')}
