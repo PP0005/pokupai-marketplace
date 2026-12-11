@@ -24,6 +24,9 @@ const extra=document.querySelector("#allCategories");
 const categoryView=document.querySelector("#categoryView");
 const toast=document.querySelector("#toast");
 const marketCatalogConfig=window.POKUPAI_CONFIG||{};
+let marketLocations=[];
+let marketRegions=[];
+let marketDistricts=[];
 let marketCities=[];
 let marketVehicleModels=[];
 let marketElectronicsModels=[];
@@ -44,18 +47,43 @@ function fillCityOptions(select){
   marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
   if(current)select.value=current;
 }
-function fillListingCityOptions(select){
+function fillListingRegionOptions(select){
   if(!select)return;
   const current=select.value;
-  select.replaceChildren(new Option("Выберите населённый пункт",""));
-  marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
+  select.replaceChildren(new Option("Выберите область",""));
+  marketRegions.forEach(region=>select.add(new Option(region.name,region.name)));
   if(current)select.value=current;
+}
+function fillListingDistrictOptions(select,regionName){
+  if(!select)return;
+  const current=select.value;
+  const region=marketRegions.find(item=>item.name===regionName);
+  const rows=region?marketDistricts.filter(item=>item.parent_code===region.code):[];
+  select.replaceChildren(new Option(regionName?"Любой район":"Сначала выберите область",""));
+  rows.forEach(item=>select.add(new Option(item.name,item.name)));
+  select.disabled=!region||!rows.length;
+  if(current&&rows.some(item=>item.name===current))select.value=current;
+}
+function fillListingCityOptions(select,regionName){
+  if(!select)return;
+  const current=select.value;
+  const region=marketRegions.find(item=>item.name===regionName);
+  const rows=region?marketCities.filter(item=>item.parent_code===region.code):marketCities;
+  select.replaceChildren(new Option(regionName?"Выберите населённый пункт":"Сначала выберите область",""));
+  rows.forEach(city=>select.add(new Option(city.name,city.name)));
+  select.disabled=!region;
+  if(current&&rows.some(item=>item.name===current))select.value=current;
+}
+function refreshListingLocationOptions(){
+  const region=document.querySelector("#listingRegion");
+  fillListingDistrictOptions(document.querySelector("#listingDistrict"),region?.value||"");
+  fillListingCityOptions(document.querySelector("#listingCity"),region?.value||"");
 }
 async function loadMarketCatalogs(){
   try{
     const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&location_type=eq.city&order=name.asc"),
+      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=name.asc"),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
       readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
@@ -69,9 +97,13 @@ async function loadMarketCatalogs(){
         return [row.name,row.description||old[1]||"",row.icon||old[2]||"📦",old[3]||"#e8ece3",Array.isArray(row.subcategories)?row.subcategories:old[4]||[]];
       });
     }
-    marketCities=locationRows;
+    marketLocations=locationRows;
+    marketRegions=locationRows.filter(item=>item.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
+    marketDistricts=locationRows.filter(item=>item.location_type==="district").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+    marketCities=locationRows.filter(item=>item.location_type==="city").sort((a,b)=>a.name.localeCompare(b.name,"ru"));
     fillCityOptions(document.querySelector("#citySelect"));
-     fillListingCityOptions(document.querySelector("#listingCity"));
+    fillListingRegionOptions(document.querySelector("#listingRegion"));
+    refreshListingLocationOptions();
     document.querySelectorAll("#categoryCity,#electronicsCity").forEach(fillCityOptions);
     window.POKUPAI_VEHICLE_MAKES=makeRows;
     marketVehicleModels=modelRows;
@@ -454,6 +486,8 @@ listingDialog.addEventListener("click",event=>{
   if(event.target===listingDialog)listingDialog.close();
 });
 const listingForm=listingDialog.querySelector("form");
+const listingRegionSelect=listingForm.querySelector("#listingRegion");
+if(listingRegionSelect)listingRegionSelect.addEventListener("change",refreshListingLocationOptions);
 const listingAttributeDefinitions = {
 "Автомобили":[["make","Марка","text"],["model","Модель","text"],["year","Год","number"],["mileage","Пробег, км","number"],["fuel","Топливо","select","Бензин|Дизель|Гибрид|Электро|Газ"],["gearbox","Коробка передач","select","Механика|Автомат|Робот|Вариатор"],["engine","Объём двигателя","text"]],
 "Электроника":[["device_type","Тип устройства","text"],["brand","Бренд","text"],["model","Модель","text"],["warranty","Гарантия","select","Есть|Нет"],["memory","Память / объём","text"]],
@@ -583,6 +617,7 @@ function renderListingAttributes(category){
 }
 const listingCategory=document.querySelector("#listingCategory");
 listingCategory.addEventListener("change",()=>renderListingAttributes(listingCategory.value));
+refreshListingLocationOptions();
 
 const listingSubmitStatus=document.createElement("div");
 listingSubmitStatus.setAttribute("role","status");
