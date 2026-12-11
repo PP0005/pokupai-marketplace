@@ -214,7 +214,7 @@ function showCategory(categoryName){
         <label>Цена от, BYN<input id="electronicsPriceMin" type="number" min="0" placeholder="Любая"></label>
         <label>Цена до, BYN<input id="electronicsPriceMax" type="number" min="0" placeholder="Любая"></label>
         <label>Состояние<select id="electronicsCondition"><option value="">Любое</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
-        <label>Гарантия<select id="electronicsWarranty"><option value="">Не важно</option><option>Есть гарантия</option><option>Без гарантии</option></select></label>
+        <label>Гарантия<select id="electronicsWarranty"><option value="">Не важно</option><option value="Есть">Есть гарантия</option><option value="Нет">Без гарантии</option></select></label>
         <label>Город<select id="electronicsCity"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select></label>
       </div><button type="button" class="electronics-filter-submit" id="electronicsFilterSubmit">Найти электронику <span>→</span></button>`;
     categoryView.insertBefore(panel,categoryView.querySelector(".category-subheading"));
@@ -438,6 +438,8 @@ document.querySelector("#searchForm").addEventListener("submit",e=>{
   e.preventDefault();const city=document.querySelector("#citySelect").value;search(document.querySelector("#searchInput").value.trim(),city?{city}:{});
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
+const loginButton=document.querySelector("#loginBtn");
+if(loginButton)loginButton.addEventListener("click",()=>notify("Личный кабинет пока находится в разработке."));
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
   if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);}
