@@ -8,10 +8,13 @@ alter table public.market_locations
 
 alter table public.market_locations
   add constraint market_locations_location_type_check
-  check (location_type in ('country','region','district','city','urban_settlement','agro_town'));
+  check (location_type in ('country','region','district','village_council','city','urban_settlement','agro_town'));
 
 alter table public.market_locations
   add column if not exists administrative_subordination text,
+  add column if not exists settlement_subtype text,
+  add column if not exists soato_code text,
+  add column if not exists official_name_be text,
   add column if not exists catalog_source text,
   add column if not exists source_record_id text,
   add column if not exists is_verified boolean not null default false,
@@ -26,6 +29,20 @@ alter table public.market_locations
     administrative_subordination is null
     or administrative_subordination in ('republican','regional','district')
   );
+
+alter table public.market_locations
+  drop constraint if exists market_locations_settlement_subtype_check;
+
+alter table public.market_locations
+  add constraint market_locations_settlement_subtype_check
+  check (
+    settlement_subtype is null
+    or settlement_subtype in ('urban','resort','working')
+  );
+
+create unique index if not exists market_locations_soato_code_uidx
+  on public.market_locations(soato_code)
+  where soato_code is not null;
 
 -- Единый корень позволяет корректно хранить столицу вне областей.
 insert into public.market_locations (code,name,location_type,parent_code,sort_order,is_active)
@@ -78,6 +95,10 @@ create index if not exists market_locations_parent_active_idx
 
 create index if not exists market_locations_settlement_type_idx
   on public.market_locations(location_type,is_active,sort_order);
+
+create index if not exists market_locations_council_parent_idx
+  on public.market_locations(parent_code,is_active)
+  where location_type='village_council';
 
 create index if not exists market_locations_verified_idx
   on public.market_locations(is_verified,location_type)
