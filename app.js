@@ -44,6 +44,13 @@ function fillCityOptions(select){
   marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
   if(current)select.value=current;
 }
+function fillListingCityOptions(select){
+  if(!select)return;
+  const current=select.value;
+  select.replaceChildren(new Option("Выберите населённый пункт",""));
+  marketCities.forEach(city=>select.add(new Option(city.name,city.name)));
+  if(current)select.value=current;
+}
 async function loadMarketCatalogs(){
   try{
     const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
@@ -469,6 +476,56 @@ const attributeHost=document.createElement("div");
 attributeHost.className="form-wide listing-attributes";
 const subcategoryLabel=listingForm.querySelector('input[name="subcategory"]').closest("label");
 subcategoryLabel.insertAdjacentElement("afterend",attributeHost);
+function setListingSelectOptions(select,placeholder,values,disabled=false){
+  if(!select)return;
+  const current=select.value;
+  select.replaceChildren(new Option(placeholder,""));
+  [...new Set(values.filter(Boolean))].forEach(value=>select.add(new Option(value,value)));
+  select.disabled=disabled;
+  if(current)select.value=current;
+}
+function fillListingVehicleModelOptions(select,makeName){
+  const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
+  const models=make?marketVehicleModels.filter(item=>item.make_slug===make.slug).map(item=>item.name):[];
+  setListingSelectOptions(select,makeName?"Выберите модель":"Сначала выберите марку",models,!make||!models.length);
+}
+function fillListingElectronicsModelOptions(select,brandName,deviceType){
+  const brand=marketElectronicsBrands.find(item=>item.name===brandName);
+  const models=brand?marketElectronicsModels.filter(item=>item.brand_slug===brand.slug&&(!deviceType||item.device_type===deviceType)).map(item=>item.name):[];
+  setListingSelectOptions(select,brandName?"Выберите модель":"Сначала выберите бренд",models,!brand||!models.length);
+}
+function fillListingClothingSizeOptions(select,audience,clothingType){
+  const group=clothingType==="Обувь"?"shoes":(audience==="Детская"?"kids":"clothing");
+  const sizes=marketClothingSizes.filter(item=>item.size_group===group).map(item=>item.size);
+  setListingSelectOptions(select,"Выберите размер",sizes,!sizes.length);
+}
+function refreshListingAttributeOptions(){
+  if(!attributeHost||attributeHost.hidden)return;
+  const category=listingCategory.value;
+  if(category==="Автомобили"){
+    const make=attributeHost.querySelector('[data-listing-attribute="make"]');
+    const model=attributeHost.querySelector('[data-listing-attribute="model"]');
+    if(make)setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    if(model)fillListingVehicleModelOptions(model,make?.value||"");
+  }
+  if(category==="Электроника"){
+    const type=attributeHost.querySelector('[data-listing-attribute="device_type"]');
+    const brand=attributeHost.querySelector('[data-listing-attribute="brand"]');
+    const model=attributeHost.querySelector('[data-listing-attribute="model"]');
+    const types=[...new Set(marketElectronicsModels.map(item=>item.device_type))];
+    if(type)setListingSelectOptions(type,"Выберите тип устройства",types,!types.length);
+    if(brand)setListingSelectOptions(brand,"Выберите бренд",marketElectronicsBrands.map(item=>item.name),!marketElectronicsBrands.length);
+    if(model)fillListingElectronicsModelOptions(model,brand?.value||"",type?.value||"");
+  }
+  if(category==="Одежда и обувь"){
+    const audience=attributeHost.querySelector('[data-listing-attribute="audience"]');
+    const clothingType=attributeHost.querySelector('[data-listing-attribute="clothing_type"]');
+    const brand=attributeHost.querySelector('[data-listing-attribute="brand"]');
+    const size=attributeHost.querySelector('[data-listing-attribute="size"]');
+    if(brand)setListingSelectOptions(brand,"Выберите бренд",marketClothingBrands.map(item=>item.name),!marketClothingBrands.length);
+    if(size)fillListingClothingSizeOptions(size,audience?.value||"",clothingType?.value||"");
+  }
+}
 function renderListingAttributes(category){
   attributeHost.replaceChildren();
   const definitions=listingAttributeDefinitions[category]||[];
@@ -478,15 +535,48 @@ function renderListingAttributes(category){
   const grid=document.createElement("div");grid.className="listing-form-grid";
   definitions.forEach(([key,label,type,options])=>{
     const wrap=document.createElement("label");wrap.textContent=label;
-    const field=type==="select"?document.createElement("select"):document.createElement("input");
+    const catalogSelect=(category==="Автомобили"&&(key==="make"||key==="model"))||
+      (category==="Электроника"&&["device_type","brand","model"].includes(key))||
+      (category==="Одежда и обувь"&&["brand","size"].includes(key));
+    const field=(type==="select"||catalogSelect)?document.createElement("select"):document.createElement("input");
     field.dataset.listingAttribute=key;field.name="attribute_"+key;
-    if(type==="select"){
+    if(type==="select"&&!catalogSelect){
       const empty=document.createElement("option");empty.value="";empty.textContent="Не указано";field.append(empty);
       options.split("|").forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;field.append(option);});
-    }else{field.type=type;if(type==="number")field.min="0";field.placeholder="Не указано";}
+    }else if(!catalogSelect){
+      field.type=type;if(type==="number")field.min="0";field.placeholder="Не указано";
+    }
     wrap.append(field);grid.append(wrap);
   });
   attributeHost.append(heading,grid);
+  if(category==="Автомобили"){
+    const make=grid.querySelector('[data-listing-attribute="make"]');
+    const model=grid.querySelector('[data-listing-attribute="model"]');
+    setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    fillListingVehicleModelOptions(model,"");
+    make.addEventListener("change",()=>fillListingVehicleModelOptions(model,make.value));
+  }
+  if(category==="Электроника"){
+    const type=grid.querySelector('[data-listing-attribute="device_type"]');
+    const brand=grid.querySelector('[data-listing-attribute="brand"]');
+    const model=grid.querySelector('[data-listing-attribute="model"]');
+    const types=[...new Set(marketElectronicsModels.map(item=>item.device_type))];
+    setListingSelectOptions(type,"Выберите тип устройства",types,!types.length);
+    setListingSelectOptions(brand,"Выберите бренд",marketElectronicsBrands.map(item=>item.name),!marketElectronicsBrands.length);
+    fillListingElectronicsModelOptions(model,"","");
+    const update=()=>fillListingElectronicsModelOptions(model,brand.value,type.value);
+    brand.addEventListener("change",update);type.addEventListener("change",update);
+  }
+  if(category==="Одежда и обувь"){
+    const audience=grid.querySelector('[data-listing-attribute="audience"]');
+    const clothingType=grid.querySelector('[data-listing-attribute="clothing_type"]');
+    const brand=grid.querySelector('[data-listing-attribute="brand"]');
+    const size=grid.querySelector('[data-listing-attribute="size"]');
+    setListingSelectOptions(brand,"Выберите бренд",marketClothingBrands.map(item=>item.name),!marketClothingBrands.length);
+    fillListingClothingSizeOptions(size,audience.value,clothingType.value);
+    const update=()=>fillListingClothingSizeOptions(size,audience.value,clothingType.value);
+    audience.addEventListener("change",update);clothingType.addEventListener("change",update);
+  }
 }
 const listingCategory=document.querySelector("#listingCategory");
 listingCategory.addEventListener("change",()=>renderListingAttributes(listingCategory.value));
