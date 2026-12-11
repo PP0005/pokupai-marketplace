@@ -100,3 +100,21 @@ grant select (id,title,category,subcategory,offer_type,description,price,price_n
 grant insert (title,category,subcategory,offer_type,description,price,price_note,condition,region,district,city,contact_name,phone,photo_url,attributes,status,seller_id) on public.listings to authenticated;
 grant update (title,category,subcategory,offer_type,description,price,price_note,condition,region,district,city,contact_name,phone,photo_url,attributes,status) on public.listings to authenticated;
 grant delete on public.listings to authenticated;
+
+
+-- Contact reveal: return seller contact only for one published listing after an explicit request.
+create or replace function public.get_listing_contact(p_listing_id uuid)
+returns table (contact_name text, phone text)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select l.contact_name, l.phone
+  from public.listings as l
+  where l.id = p_listing_id
+    and l.status = 'published'
+  limit 1;
+$$;
+revoke all on function public.get_listing_contact(uuid) from public;
+grant execute on function public.get_listing_contact(uuid) to anon, authenticated;
