@@ -580,6 +580,12 @@ for select to anon, authenticated using (is_active = true);
 drop policy if exists "Public can read active electronics models" on public.electronics_models;
 create policy "Public can read active electronics models" on public.electronics_models
 for select to anon, authenticated using (is_active = true);
+drop policy if exists "Public can read active clothing brands" on public.clothing_brands;
+create policy "Public can read active clothing brands" on public.clothing_brands
+for select to anon, authenticated using (is_active = true);
+drop policy if exists "Public can read active clothing sizes" on public.clothing_sizes;
+create policy "Public can read active clothing sizes" on public.clothing_sizes
+for select to anon, authenticated using (is_active = true);
 
 grant select on public.market_categories, public.market_locations, public.vehicle_makes, public.vehicle_models, public.electronics_brands, public.electronics_models, public.clothing_brands, public.clothing_sizes to anon, authenticated;
 
