@@ -92,7 +92,7 @@ async function loadMarketCatalogs(){
   try{
     const [categoryRows,locationRows,makeRows,modelRows,electronicsBrandRows,electronicsModelRows,clothingBrandRows,clothingSizeRows]=await Promise.all([
       readMarketCatalog("market_categories","select=slug,name,description,icon,subcategories,sort_order&is_active=eq.true&order=sort_order.asc"),
-      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order,administrative_subordination,is_verified&is_active=eq.true&order=name.asc"),
+      readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order,administrative_subordination,is_verified&is_active=eq.true&order=name.asc").catch(error=>{console.warn("Новая схема географии пока не применена; используем совместимый набор:",error);return readMarketCatalog("market_locations","select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=name.asc");}),
       readMarketCatalog("vehicle_makes","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc"),
       readMarketCatalog("vehicle_models","select=make_slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник моделей пока недоступен:",error);return [];}),
       readMarketCatalog("electronics_brands","select=slug,name,sort_order&is_active=eq.true&order=sort_order.asc").catch(error=>{console.warn("Справочник брендов электроники пока недоступен:",error);return [];}),
