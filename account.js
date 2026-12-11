@@ -2,15 +2,25 @@
 const config=window.POKUPAI_CONFIG||{},KEY="pokupai.auth.session.v1";
 const status=document.querySelector("#accountStatus"),list=document.querySelector("#accountListings"),email=document.querySelector("#accountEmail");
 const dialog=document.querySelector("#editListingDialog"),form=document.querySelector("#editListingForm");
-let rows=[],editing=null;
+let rows=[],editing=null,current=null;
 const session=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch{return null;}};
-const current=session();
+current=session();
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const headers=()=>({"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+(current?.access_token||config.supabaseAnonKey),"Content-Type":"application/json"});
 function show(message){status.textContent=message;}
 function money(value,note){return value===0?"Бесплатно":value!==null&&value!==undefined?new Intl.NumberFormat("ru-BY").format(Number(value))+" BYN":note||"Цена договорная";}
 function signInRequired(){email.textContent="Для доступа к личному кабинету войдите в аккаунт.";show("Войдите или зарегистрируйтесь, чтобы просматривать свои объявления.");const b=document.createElement("a");b.className="sell-btn";b.href="index.html";b.textContent="Перейти ко входу";list.replaceChildren(b);}
+async function ensureSession(){
+ if(!current?.refresh_token)return current;
+ if(current.expires_at>Date.now()+60000)return current;
+ const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:current.refresh_token})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.access_token){localStorage.removeItem(KEY);current=null;return null;}
+ current={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+(Number(result.expires_in)||3600)*1000,user:result.user||current.user};
+ localStorage.setItem(KEY,JSON.stringify(current));return current;
+}
 async function load(){
+ current=await ensureSession();
  if(!current?.access_token||!current?.user?.id){signInRequired();return;}
  email.textContent=current.user.email||"Аккаунт ПОКУПАЙ";
  const q=new URLSearchParams({select:"id,title,category,subcategory,offer_type,description,price,price_note,city,region,status,photo_url,created_at",seller_id:"eq."+current.user.id,order:"created_at.desc"});
