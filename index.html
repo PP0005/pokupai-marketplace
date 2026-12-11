@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <header class="topbar">
@@ -119,6 +119,31 @@
 </div></section>
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
+
+<dialog class="listing-dialog" id="listingDialog" aria-labelledby="listingDialogTitle">
+  <form class="listing-form" name="listing" method="POST" action="/?listing=sent" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+    <input type="hidden" name="form-name" value="listing">
+    <p class="form-honeypot"><label>Не заполняйте это поле <input name="bot-field"></label></p>
+    <div class="listing-form-head"><div><span class="eyebrow">ПУБЛИКАЦИЯ</span><h2 id="listingDialogTitle">Подать объявление</h2><p>Заполните основные данные — объявление поступит на проверку.</p></div><button class="dialog-close" type="button" id="closeListingDialog" aria-label="Закрыть">×</button></div>
+    <div class="listing-form-grid">
+      <label class="form-wide">Название объявления *<input name="title" required maxlength="100" placeholder="Например, iPhone 14 в отличном состоянии"></label>
+      <label>Категория *<select name="category" id="listingCategory" required><option value="">Выберите категорию</option><option>Автомобили</option><option>Электроника</option><option>Одежда и обувь</option><option>Недвижимость</option><option>Мебель</option><option>Детские товары</option><option>Инструменты</option><option>Сад и огород</option><option>Животные</option><option>Спорт и отдых</option><option>Украшения</option><option>Музыка</option><option>Книги</option><option>Коллекционирование</option><option>Путешествия</option><option>Фото и видео</option><option>Услуги</option><option>Работа</option></select></label>
+      <label>Подкатегория<input name="subcategory" maxlength="80" placeholder="Уточните раздел"></label>
+      <label>Цена, BYN<input name="price" maxlength="30" placeholder="Например, 250 или договорная"></label>
+      <label>Состояние<select name="condition"><option value="">Не указано</option><option>Новое</option><option>Как новое</option><option>Б/у</option><option>На запчасти</option></select></label>
+      <label>Область *<select name="region" required><option value="">Выберите область</option><option>Минская область</option><option>Брестская область</option><option>Могилёвская область</option><option>Гродненская область</option><option>Витебская область</option><option>Гомельская область</option></select></label>
+      <label>Район<input name="district" maxlength="80" placeholder="Например, Минский район"></label>
+      <label>Город / населённый пункт *<input name="city" required maxlength="80" placeholder="Город или деревня"></label>
+      <label>Ваше имя *<input name="contact_name" required maxlength="60" placeholder="Как к вам обращаться"></label>
+      <label>Телефон для связи *<input name="phone" type="tel" required maxlength="30" placeholder="+375 29 000-00-00"></label>
+      <label class="form-wide">Описание *<textarea name="description" required maxlength="3000" rows="4" placeholder="Опишите товар, состояние и важные детали"></textarea></label>
+      <label class="form-wide">Фотография (необязательно)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>Пока можно прикрепить одну фотографию JPG, PNG или WebP.</small></label>
+      <label class="form-consent form-wide"><input type="checkbox" name="consent" value="yes" required><span>Согласен на обработку указанных контактных данных для размещения объявления.</span></label>
+    </div>
+    <div class="listing-form-foot"><p>После отправки объявление попадёт на ручную проверку. Публичная публикация появится после подключения базы объявлений.</p><button class="sell-btn" type="submit">Отправить на проверку <span>→</span></button></div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body></html>
