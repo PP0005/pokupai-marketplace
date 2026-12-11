@@ -2,34 +2,44 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ed">
+  <meta name="theme-color" content="#176b50">
   <title>ПОКУПАЙ — Находи. Покупай. Продавай.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a>
-  <nav class="main-nav"><a href="#categories">Категории</a><a href="#how">Как это работает</a></nav>
-  <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn">＋ Разместить объявление</button></div>
+  <nav class="main-nav"><a href="#categories">Категории</a><a href="#featured">Объявления</a><a href="#how">Как это работает</a></nav>
+  <div class="top-actions"><button class="login-btn" id="loginBtn">Войти</button><button class="sell-btn" id="sellBtn">＋ Подать объявление</button></div>
   <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">☰</button>
 </header>
 <main>
 <section class="hero">
   <div class="hero-copy">
     <div class="eyebrow"><span></span> ОБЪЯВЛЕНИЯ ПО ВСЕЙ БЕЛАРУСИ</div>
-    <h1>Хорошие вещи<br>находят <em>своих.</em></h1>
+    <h1>Находи то,<br>что <em>нравится.</em></h1>
     <p class="hero-sub">Покупай нужное. Продавай лишнее. Открывай возможности рядом.</p>
-    <form class="search" id="searchForm"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Что хотите найти?" aria-label="Поиск объявлений"><select id="citySelect" aria-label="Город"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select><button type="submit">Найти</button></form>
+    <form class="search" id="searchForm"><span class="search-icon">⌕</span><input id="searchInput" placeholder="Например, iPhone, велосипед или квартира" aria-label="Поиск объявлений"><select id="citySelect" aria-label="Город"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select><button type="submit">Найти</button></form>
     <div class="quick-links"><span>Популярное:</span><button data-search="iPhone">iPhone</button><button data-search="квартира">квартиры</button><button data-search="велосипед">велосипеды</button><button data-search="диван">диваны</button></div>
+    <div class="hero-trust"><span>✓ По всей Беларуси</span><span>✓ Просто и удобно</span><span>✓ Для покупок и продаж</span></div>
   </div>
   <div class="hero-art">
     <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-    <div class="art-card card-back"><span>НОВАЯ ИСТОРИЯ</span><b>вещей<br>и людей</b><i>✳</i></div>
+    <div class="art-card card-back"><span>НОВЫЕ ВОЗМОЖНОСТИ</span><b>вещи<br>ищут<br>своих</b><i>✳</i></div>
     <div class="art-card card-front"><div class="bag">🛍️</div><div class="card-caption"><b>Нашёл — твоё!</b><span>Покупки с удовольствием</span></div></div>
     <div class="floating-tag tag-top">✦ Выгодные находки</div><div class="floating-tag tag-bottom">♥ Рядом с тобой</div>
+  </div>
+</section>
+<section class="featured-section" id="featured">
+  <div class="section-heading"><div><div class="eyebrow">ИНТЕРЕСНОЕ ДЛЯ ТЕБЯ</div><h2>Объявления, которые стоит посмотреть</h2></div><span class="featured-note">Пример оформления карточек</span></div>
+  <div class="listing-grid">
+    <article class="listing-card"><div class="listing-photo photo-phone"><span class="listing-label">Хорошая цена</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">650 BYN</div><h3>Смартфон в отличном состоянии</h3><p>Минск · Сегодня</p></div></article>
+    <article class="listing-card"><div class="listing-photo photo-sofa"><span class="listing-label">Торг уместен</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">480 BYN</div><h3>Уютный диван для гостиной</h3><p>Брест · Сегодня</p></div></article>
+    <article class="listing-card"><div class="listing-photo photo-bike"><span class="listing-label">Отличное состояние</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">320 BYN</div><h3>Городской велосипед</h3><p>Гродно · Вчера</p></div></article>
+    <article class="listing-card"><div class="listing-photo photo-car"><span class="listing-label">Популярное</span><button class="favorite" aria-label="В избранное">♡</button></div><div class="listing-info"><div class="listing-price">18 900 BYN</div><h3>Автомобиль для города</h3><p>Минск · Вчера</p></div></article>
   </div>
 </section>
 <section class="category-section" id="categories">
@@ -62,5 +72,5 @@
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body></html>
