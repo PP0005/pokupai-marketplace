@@ -77,13 +77,14 @@ async function loadRegions(){
  regions.forEach(region=>grid.append(makeRegionCard(region,districts.filter(d=>d.parent_code===region.code).sort((a,b)=>a.name.localeCompare(b.name,"ru")))));
  settlementSelect.replaceChildren(new Option("Выберите населённый пункт",""));
  const byCode=new Map(rows.map(row=>[row.code,row]));
+ const regionalCityCodes=new Set(["BY-BR-BREST","BY-BR-BARANOVICHI","BY-BR-PINSK","BY-VI-VITEBSK","BY-VI-NOVOPOLOTSK","BY-HO-GOMEL","BY-HR-GRODNO","BY-MO-MOGILEV","BY-MO-BOBRUISK","BY-MI-ZHODINO","BY-MI-MINSK"]);
  const ancestor=(item,type)=>{let current=item;for(let depth=0;depth<8&&current?.parent_code;depth++){current=byCode.get(current.parent_code);if(current?.location_type===type)return current;}return null;};
  settlements.sort((a,b)=>a.name.localeCompare(b.name,"ru")).forEach(place=>{
    const parent=byCode.get(place.parent_code);
    const district=parent?.location_type==="district"?parent:ancestor(parent,"district");
    const region=district?byCode.get(district.parent_code):(parent?.location_type==="region"?parent:ancestor(parent,"region"));
    let filters={city:place.name};
-   if(district){if(region)filters.region=region.name;filters.district=district.name;}
+   if(district&&!regionalCityCodes.has(place.code)){if(region)filters.region=region.name;filters.district=district.name;}
    else if(region)filters.region=region.name;
    else if(parent?.location_type==="country"&&place.administrative_subordination==="republican")delete filters.region;
    const typeLabel=place.location_type==="urban_settlement"?" — ПГТ":place.location_type==="agro_town"?" — агрогородок":"";
