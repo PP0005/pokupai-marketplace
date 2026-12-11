@@ -172,7 +172,7 @@ function showCategory(categoryName){
       if(values.length) result.scrollIntoView({behavior:"smooth",block:"center"});
     });
   }
-  categoryView.querySelector("#postInCategory").addEventListener("click",()=>notify("Выбрана категория «"+c[0]+"». Форму публикации подключим следующим этапом."));
+  categoryView.querySelector("#postInCategory").addEventListener("click",()=>openListingForm(c[0]));
   categoryView.querySelector("#backToCategories").addEventListener("click",()=>{
     categoryView.hidden=true;
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
@@ -239,7 +239,6 @@ function openListingForm(category=""){
   const button=document.getElementById(id);
   if(button)button.addEventListener("click",()=>openListingForm());
 });
-document.querySelector("#postInCategory")?.addEventListener("click",()=>openListingForm(c[0]));
 document.querySelector("#closeListingDialog").addEventListener("click",()=>listingDialog.close());
 listingDialog.addEventListener("click",event=>{
   if(event.target===listingDialog)listingDialog.close();
