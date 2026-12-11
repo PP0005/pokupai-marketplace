@@ -253,7 +253,7 @@ document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click"
 document.querySelectorAll(".popular-tags button").forEach(b=>b.addEventListener("click",()=>search(b.textContent.trim())));
 const listingDialog=document.querySelector("#listingDialog");
 function openListingForm(category=""){
-  if(category)document.querySelector("#listingCategory").value=category;
+  if(category){document.querySelector("#listingCategory").value=category;renderListingAttributes(category);}
   listingDialog.showModal();
 }
 ["sellBtn","sellBtn2"].forEach(id=>{
@@ -265,6 +265,53 @@ listingDialog.addEventListener("click",event=>{
   if(event.target===listingDialog)listingDialog.close();
 });
 const listingForm=listingDialog.querySelector("form");
+const listingAttributeDefinitions = {
+"Автомобили":[["make","Марка","text"],["model","Модель","text"],["year","Год","number"],["mileage","Пробег, км","number"],["fuel","Топливо","select","Бензин|Дизель|Гибрид|Электро|Газ"],["gearbox","Коробка передач","select","Механика|Автомат|Робот|Вариатор"],["engine","Объём двигателя","text"]],
+"Электроника":[["device_type","Тип устройства","text"],["brand","Бренд","text"],["model","Модель","text"],["warranty","Гарантия","select","Есть|Нет"],["memory","Память / объём","text"]],
+"Одежда и обувь":[["audience","Для кого","select","Женская|Мужская|Детская|Унисекс"],["size","Размер","text"],["brand","Бренд","text"],["material","Материал","text"],["color","Цвет","text"]],
+"Недвижимость":[["deal","Тип сделки","select","Продажа|Долгосрочная аренда|Посуточная аренда"],["property_type","Тип недвижимости","select","Квартира|Комната|Дом или коттедж|Дача|Земельный участок|Коммерческая недвижимость|Гараж или парковка"],["rooms","Количество комнат","number"],["area","Площадь, м²","number"],["floor","Этаж","text"],["renovation","Ремонт","text"]],
+"Мебель":[["furniture_type","Тип мебели","text"],["material","Материал","text"],["color","Цвет","text"],["width","Ширина, см","number"]],
+"Детские товары":[["age","Возраст ребёнка","text"],["item_type","Тип товара","text"],["brand","Бренд","text"]],
+"Инструменты":[["tool_type","Тип инструмента","text"],["brand","Бренд","text"],["power","Питание","select","Сеть|Аккумулятор|Бензин|Ручной"]],
+"Сад и огород":[["item_type","Тип товара","text"],["season","Сезон","text"],["brand","Бренд","text"]],
+"Животные":[["animal_type","Вид животного","text"],["breed","Порода","text"],["age","Возраст","text"],["sex","Пол","select","Самец|Самка"]],
+"Спорт и отдых":[["sport_type","Направление","text"],["brand","Бренд","text"],["size","Размер","text"]],
+"Украшения":[["jewelry_type","Вид","text"],["material","Материал","text"],["weight","Вес, г","number"]],
+"Музыка":[["instrument","Инструмент","text"],["brand","Бренд","text"],["model","Модель","text"]],
+"Книги":[["genre","Жанр","text"],["language","Язык","select","Русский|Белорусский|Английский|Другой"],["author","Автор","text"],["year","Год издания","number"]],
+"Коллекционирование":[["collectible_type","Категория","text"],["year","Год","number"],["origin","Страна / происхождение","text"]],
+"Путешествия":[["item_type","Тип снаряжения","text"],["brand","Бренд","text"],["capacity","Объём / вместимость","text"]],
+"Фото и видео":[["device_type","Тип устройства","text"],["brand","Бренд","text"],["model","Модель","text"]],
+"Услуги":[["service_type","Вид услуги","text"],["experience","Опыт","text"],["format","Формат оказания","select","На дому|В мастерской|Онлайн"]],
+"Работа":[["job_type","Сфера / должность","text"],["employment","Занятость","select","Полная|Частичная|Подработка|Удалённая"],["experience","Опыт","text"],["salary_from","Зарплата от, BYN","number"],["salary_to","Зарплата до, BYN","number"]]
+};
+
+const attributeHost=document.createElement("div");
+attributeHost.className="form-wide listing-attributes";
+const subcategoryLabel=listingForm.querySelector('input[name="subcategory"]').closest("label");
+subcategoryLabel.insertAdjacentElement("afterend",attributeHost);
+function renderListingAttributes(category){
+  attributeHost.replaceChildren();
+  const definitions=listingAttributeDefinitions[category]||[];
+  if(!definitions.length){attributeHost.hidden=true;return;}
+  attributeHost.hidden=false;
+  const heading=document.createElement("strong");heading.textContent="Характеристики объявления";
+  const grid=document.createElement("div");grid.className="listing-form-grid";
+  definitions.forEach(([key,label,type,options])=>{
+    const wrap=document.createElement("label");wrap.textContent=label;
+    const field=type==="select"?document.createElement("select"):document.createElement("input");
+    field.dataset.listingAttribute=key;field.name="attribute_"+key;
+    if(type==="select"){
+      const empty=document.createElement("option");empty.value="";empty.textContent="Не указано";field.append(empty);
+      options.split("|").forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;field.append(option);});
+    }else{field.type=type;if(type==="number")field.min="0";field.placeholder="Не указано";}
+    wrap.append(field);grid.append(wrap);
+  });
+  attributeHost.append(heading,grid);
+}
+const listingCategory=document.querySelector("#listingCategory");
+listingCategory.addEventListener("change",()=>renderListingAttributes(listingCategory.value));
+
 listingForm.addEventListener("submit",async event=>{
   event.preventDefault();
   const config=window.POKUPAI_CONFIG||{};
@@ -287,12 +334,14 @@ listingForm.addEventListener("submit",async event=>{
       if(!upload.ok)throw new Error("Не удалось загрузить фото. Проверьте настройки хранилища.");
       photoUrl=config.supabaseUrl.replace(/\/$/,"")+"/storage/v1/object/public/listing-photos/"+path;
     }
+    const attributes={};
+    listingForm.querySelectorAll("[data-listing-attribute]").forEach(field=>{if(String(field.value).trim())attributes[field.dataset.listingAttribute]=field.type==="number"?Number(field.value):String(field.value).trim();});
     const listing={
       title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,offer_type:data.get("offer_type")||"sale",
       description:String(data.get("description")).trim(),price:(/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?Number(String(data.get("price")).trim().replace(/\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?String(data.get("price")).trim():null),
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
-      phone:String(data.get("phone")).trim(),photo_url:photoUrl,status:"pending"
+      phone:String(data.get("phone")).trim(),photo_url:photoUrl,attributes,status:"pending"
     };
     const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings",{method:"POST",headers:{"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+config.supabaseAnonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(listing)});
     if(!response.ok)throw new Error("Не удалось сохранить объявление. Проверьте настройки таблицы и политики доступа.");
