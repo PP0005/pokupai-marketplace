@@ -81,6 +81,11 @@ grant select, insert on storage.objects to anon;
 alter table public.listings add column if not exists seller_id uuid references auth.users(id) on delete set null;
 create index if not exists listings_seller_created_idx on public.listings(seller_id,created_at desc) where seller_id is not null;
 drop policy if exists "Sellers can read own listings" on public.listings;
+drop policy if exists "Authenticated can read published listings" on public.listings;
+create policy "Authenticated can read published listings"
+on public.listings for select to authenticated
+using (status = 'published');
+
 create policy "Sellers can read own listings" on public.listings for select to authenticated using (seller_id=auth.uid());
 drop policy if exists "Sellers can create own listings" on public.listings;
 create policy "Sellers can create own listings" on public.listings for insert to authenticated with check (seller_id=auth.uid() and status='pending');
