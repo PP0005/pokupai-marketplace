@@ -51,7 +51,10 @@ function openEdit(item){editing=item;form.elements.title.value=item.title||"";fo
 async function remove(item,button){
  if(!confirm("Удалить объявление «"+item.title+"»?"))return;
  button.disabled=true;
- try{const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?id=eq."+encodeURIComponent(item.id),{method:"DELETE",headers:{...headers(),"Prefer":"return=minimal"}});
+ try{
+ current=await ensureSession();
+ if(!current?.access_token||!current?.user?.id)throw new Error("Сессия завершилась. Войдите в аккаунт ещё раз.");
+ const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?id=eq."+encodeURIComponent(item.id),{method:"DELETE",headers:{...headers(),"Prefer":"return=minimal"}});
  if(!response.ok)throw new Error("Не удалось удалить объявление.");rows=rows.filter(row=>row.id!==item.id);render();}
  catch(error){show(error.message);}finally{button.disabled=false;}
 }
@@ -64,6 +67,8 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();if(!editing)return;
  const submit=form.querySelector('button[type="submit"]'),msg=document.querySelector("#editStatus");submit.disabled=true;msg.textContent="Сохраняем…";
  try{
+  current=await ensureSession();
+  if(!current?.access_token||!current?.user?.id)throw new Error("Сессия завершилась. Войдите в аккаунт ещё раз.");
   const raw=form.elements.price.value.trim(),numeric=/^\d+(?:[.,]\d{1,2})?$/.test(raw.replace(/\s/g,""));
   const body={title:form.elements.title.value.trim(),description:form.elements.description.value.trim(),price:numeric?Number(raw.replace(/\s/g,"").replace(",",".")):null,price_note:raw&&!numeric?raw:null,status:"pending"};
   const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?id=eq."+encodeURIComponent(editing.id),{method:"PATCH",headers:{...headers(),"Prefer":"return=minimal"},body:JSON.stringify(body)});
