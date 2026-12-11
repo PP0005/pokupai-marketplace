@@ -355,4 +355,13 @@ async function loadListings(filters={},target=document.querySelector("#listingGr
     renderListings(await response.json(),target);
   }catch(error){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent=error.message;target.append(note);}}
 }
-loadListings();
+const initialParams=new URLSearchParams(window.location.search);
+const initialFilters={};
+["region","district","city"].forEach(key=>{const value=initialParams.get(key);if(value)initialFilters[key]=value;});
+if(initialFilters.city&&document.querySelector("#citySelect"))document.querySelector("#citySelect").value=initialFilters.city;
+if(Object.keys(initialFilters).length){
+  const searchInput=document.querySelector("#searchInput");
+  if(searchInput)searchInput.value=initialFilters.district||initialFilters.city||initialFilters.region||"";
+  loadListings(initialFilters);
+  document.querySelector("#featured")?.scrollIntoView({behavior:"smooth",block:"start"});
+}else loadListings();
