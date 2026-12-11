@@ -478,6 +478,7 @@ document.querySelector("#searchForm").addEventListener("submit",e=>{
   const city=document.querySelector("#citySelect").value;
   const locationFilters={...initialFilters};
   if(city)locationFilters.city=city;
+  else delete locationFilters.city;
   search(document.querySelector("#searchInput").value.trim(),locationFilters);
 });
 document.querySelectorAll("[data-search]").forEach(b=>b.addEventListener("click",()=>search(b.dataset.search)));
