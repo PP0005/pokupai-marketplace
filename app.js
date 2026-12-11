@@ -649,7 +649,7 @@ function setListingSelectOptions(select,placeholder,values,disabled=false){
   if(current)select.value=current;
 }
 function fillListingVehicleModelOptions(select,makeName){
-  const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
+  const make=getVehicleMakes().find(item=>item.name===makeName);
   const models=make?getVehicleModels().filter(item=>item.make_slug===make.slug).map(item=>item.name):[];
   setListingSelectOptions(select,makeName?"Выберите модель":"Сначала выберите марку",models,!make||!models.length);
 }
@@ -669,13 +669,13 @@ function refreshListingAttributeOptions(){
   if(category==="Автомобили"){
     const make=attributeHost.querySelector('[data-listing-attribute="make"]');
     const model=attributeHost.querySelector('[data-listing-attribute="model"]');
-    if(make)setListingSelectOptions(make,"Выберите марку",getVehicleMakes().map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    if(make)setListingSelectOptions(make,"Выберите марку",getVehicleMakes().map(item=>item.name),!getVehicleMakes().length);
     if(model)fillListingVehicleModelOptions(model,make?.value||"");
   }
   if(category==="Автозапчасти и аксессуары"){
     const make=attributeHost.querySelector('[data-listing-attribute="vehicle_make"]');
     const model=attributeHost.querySelector('[data-listing-attribute="vehicle_model"]');
-    if(make)setListingSelectOptions(make,"Любая марка",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),false);
+    if(make)setListingSelectOptions(make,"Любая марка",getVehicleMakes().map(item=>item.name),false);
     if(model)fillListingVehicleModelOptions(model,make?.value||"");
   }
   if(category==="Электроника"){
