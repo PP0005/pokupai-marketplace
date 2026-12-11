@@ -39,6 +39,14 @@ const DEFAULT_VEHICLE_MODELS=[
 ].map(([make_slug,name,sort_order])=>({make_slug,name,sort_order}));
 window.POKUPAI_VEHICLE_MAKES=DEFAULT_VEHICLE_MAKES;
 let marketVehicleModels=DEFAULT_VEHICLE_MODELS;
+function getVehicleMakes(){
+  const rows=Array.isArray(window.POKUPAI_VEHICLE_MAKES)?window.POKUPAI_VEHICLE_MAKES:[];
+  return rows.filter(item=>item&&item.slug&&item.name).length?rows.filter(item=>item&&item.slug&&item.name):DEFAULT_VEHICLE_MAKES;
+}
+function getVehicleModels(){
+  const rows=Array.isArray(marketVehicleModels)?marketVehicleModels:[];
+  return rows.filter(item=>item&&item.make_slug&&item.name).length?rows.filter(item=>item&&item.make_slug&&item.name):DEFAULT_VEHICLE_MODELS;
+}
 let marketElectronicsModels=[];
 let marketElectronicsBrands=[];
 let marketClothingBrands=[];
@@ -162,17 +170,16 @@ async function loadMarketCatalogs(){
 function fillVehicleModelOptions(select,makeName){
   if(!select)return;
   const current=select.value;
-  const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
+  const make=getVehicleMakes().find(item=>item.name===makeName);
   select.replaceChildren(new Option(makeName?"Выберите модель":"Сначала выберите марку",""));
-  if(make)marketVehicleModels.filter(model=>model.make_slug===make.slug).forEach(model=>select.add(new Option(model.name,model.name)));
-  select.disabled=!make||!marketVehicleModels.some(model=>model.make_slug===make.slug);
+  if(make)getVehicleModels().filter(model=>model.make_slug===make.slug).forEach(model=>select.add(new Option(model.name,model.name)));
+  select.disabled=!make||!getVehicleModels().some(model=>model.make_slug===make.slug);
   if(current)select.value=current;
 }
 function fillVehicleMakeOptions(select){
   if(!select)return;
   const current=select.value;
-  const makes=Array.isArray(window.POKUPAI_VEHICLE_MAKES)&&window.POKUPAI_VEHICLE_MAKES.length
-    ?window.POKUPAI_VEHICLE_MAKES:DEFAULT_VEHICLE_MAKES;
+  const makes=getVehicleMakes();
   window.POKUPAI_VEHICLE_MAKES=makes;
   select.replaceChildren(new Option("Любая марка",""));
   makes.forEach(make=>{
@@ -643,7 +650,7 @@ function setListingSelectOptions(select,placeholder,values,disabled=false){
 }
 function fillListingVehicleModelOptions(select,makeName){
   const make=(window.POKUPAI_VEHICLE_MAKES||[]).find(item=>item.name===makeName);
-  const models=make?marketVehicleModels.filter(item=>item.make_slug===make.slug).map(item=>item.name):[];
+  const models=make?getVehicleModels().filter(item=>item.make_slug===make.slug).map(item=>item.name):[];
   setListingSelectOptions(select,makeName?"Выберите модель":"Сначала выберите марку",models,!make||!models.length);
 }
 function fillListingElectronicsModelOptions(select,brandName,deviceType){
@@ -662,7 +669,7 @@ function refreshListingAttributeOptions(){
   if(category==="Автомобили"){
     const make=attributeHost.querySelector('[data-listing-attribute="make"]');
     const model=attributeHost.querySelector('[data-listing-attribute="model"]');
-    if(make)setListingSelectOptions(make,"Выберите марку",(window.POKUPAI_VEHICLE_MAKES||[]).map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
+    if(make)setListingSelectOptions(make,"Выберите марку",getVehicleMakes().map(item=>item.name),!(window.POKUPAI_VEHICLE_MAKES||[]).length);
     if(model)fillListingVehicleModelOptions(model,make?.value||"");
   }
   if(category==="Автозапчасти и аксессуары"){
