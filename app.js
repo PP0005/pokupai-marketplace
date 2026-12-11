@@ -34,27 +34,40 @@ function showCategory(categoryName){
   if(!c)return;
   categoryView.hidden=false;
   categoryView.innerHTML=`
-    <button class="category-view-back" type="button" id="backToCategories">← Все категории</button>
-    <div class="category-view-head">
-      <div class="category-view-icon" style="background:${c[3]}">${c[2]}</div>
-      <div><h2>${c[0]}</h2><p>${c[1]}</p></div>
+    <div class="category-breadcrumb"><a href="#categories">Главная</a><span>›</span><strong>${c[0]}</strong></div>
+    <div class="category-page-heading">
+      <div class="category-view-head">
+        <div class="category-view-icon" style="background:${c[3]}">${c[2]}</div>
+        <div><h2>${c[0]}</h2><p>${c[1]}</p></div>
+      </div>
+      <button class="category-post-btn" type="button" id="postInCategory">＋ Подать объявление</button>
     </div>
-    <div class="eyebrow">ВЫБЕРИТЕ ПОДКАТЕГОРИЮ</div>
-    <div class="subcategory-list">${c[4].map(s=>`<button type="button" data-subcategory="${s}">${s}</button>`).join("")}</div>
-    <div class="special-links">
-      <a href="#special" data-special="Отдам бесплатно">Отдам бесплатно</a>
-      <a href="#special" data-special="Обмен">Обмен</a>
-      <a href="#special" data-special="Распродажа">Распродажа</a>
-      <a href="#special" data-special="Срочно продаю">Срочно продаю</a>
-    </div>`;
-  document.querySelector("#backToCategories").addEventListener("click",()=>{
+    <div class="category-toolbar">
+      <label class="category-search"><span>⌕</span><input id="categorySearch" type="search" placeholder="Что ищете в категории «${c[0]}»?"></label>
+      <select id="categoryCity" aria-label="Город"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select>
+      <select id="categorySort" aria-label="Сортировка"><option>Сначала новые</option><option>Сначала дешевле</option><option>Сначала дороже</option></select>
+    </div>
+    <div class="category-subheading"><div><span class="eyebrow">НАВИГАЦИЯ ПО РАЗДЕЛУ</span><h3>Выберите подкатегорию</h3></div><span class="category-sub-count">${c[4].length} разделов</span></div>
+    <div class="subcategory-list">${c[4].map(s=>`<button type="button" data-subcategory="${s}"><span>${s}</span><b>→</b></button>`).join("")}</div>
+    <div class="category-result-panel" id="categoryResults">
+      <div class="category-result-icon">⌕</div>
+      <div><h3>Объявления в разделе «${c[0]}»</h3><p>Выберите подкатегорию или введите название товара, чтобы сузить поиск.</p></div>
+    </div>
+    <button class="category-view-back" type="button" id="backToCategories">← Все категории</button>`;
+  const result=categoryView.querySelector("#categoryResults");
+  const showSelection=(label)=>{
+    result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>${label}</h3><p>Категория выбрана. Подключение реальных объявлений, фильтров и публикации будет следующим этапом разработки.</p></div>`;
+    categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.classList.toggle("selected",b.dataset.subcategory===label));
+  };
+  categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.addEventListener("click",()=>showSelection(b.dataset.subcategory)));
+  categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&e.target.value.trim())showSelection("Поиск: "+e.target.value.trim());
+  });
+  categoryView.querySelector("#postInCategory").addEventListener("click",()=>notify("Выбрана категория «"+c[0]+"». Форму публикации подключим следующим этапом."));
+  categoryView.querySelector("#backToCategories").addEventListener("click",()=>{
     categoryView.hidden=true;
     document.querySelector("#categories").scrollIntoView({behavior:"smooth"});
   });
-  categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.addEventListener("click",()=>notify("Раздел «"+b.dataset.subcategory+"»: объявления подключим на следующем этапе.")));
-  categoryView.querySelectorAll("[data-special]").forEach(a=>a.addEventListener("click",e=>{
-    e.preventDefault();notify("Подборка «"+a.dataset.special+"» появится после подключения объявлений.");
-  }));
   categoryView.scrollIntoView({behavior:"smooth",block:"start"});
 }
 if(!grid.children.length) categories.forEach(c=>grid.insertAdjacentHTML("beforeend",`
@@ -76,7 +89,8 @@ extra.addEventListener("click",e=>{
 function search(term){
   document.querySelector("#searchInput").value=term||"";
   document.querySelector("#searchInput").focus();
-  notify(term?`Поиск «${term}» заработает после подключения базы объявлений.`:"Введите название товара или услуги.");
+  if(term)document.querySelector("#categories").scrollIntoView({behavior:"smooth",block:"start"});
+  notify(term?`Запрос «${term}» подготовлен. Реальные результаты появятся после подключения базы объявлений.`:"Введите название товара или услуги.");
 }
 document.querySelector("#searchForm").addEventListener("submit",e=>{
   e.preventDefault();search(document.querySelector("#searchInput").value.trim());
