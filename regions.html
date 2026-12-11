@@ -62,11 +62,15 @@ async function loadRegions(){
  const config=window.POKUPAI_CONFIG||{};
  if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error("Не настроено подключение к справочнику.");
  const url=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order,administrative_subordination&is_active=eq.true&order=sort_order.asc";
- const response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+ let response=await fetch(url,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+ if(!response.ok){
+   const legacyUrl=config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/market_locations?select=code,name,location_type,parent_code,sort_order&is_active=eq.true&order=sort_order.asc";
+   response=await fetch(legacyUrl,{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
+ }
  if(!response.ok)throw new Error("Не удалось загрузить справочник регионов.");
  const rows=await response.json();
  const regions=rows.filter(row=>row.location_type==="region").sort((a,b)=>a.sort_order-b.sort_order);
- const districts=rows.filter(row=>row.location_type==="district");
+ const districts=rows.filter(row=>row.location_type==="district"&&!["BY-MI-MINSK-D","BY-MI-ZHODINO-D"].includes(row.code));
  const settlements=rows.filter(row=>["city","urban_settlement","agro_town"].includes(row.location_type));
  if(!regions.length)throw new Error("В справочнике пока нет областей.");
  grid.replaceChildren();
