@@ -144,17 +144,17 @@ function showCategory(categoryName){
     const note=document.createElement("p");note.textContent="Опубликованные объявления в выбранном разделе.";
     result.append(heading,note);
     categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.classList.toggle("selected",b.dataset.subcategory===label));
-    loadListings({category:c[0],subcategory:label});
+    result.className="listing-grid category-listing-grid";loadListings({category:c[0],subcategory:label},result);
   };
   categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.addEventListener("click",()=>showSelection(b.dataset.subcategory)));
   categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&e.target.value.trim())loadListings({category:c[0],q:e.target.value.trim()});
+    if(e.key==="Enter"&&e.target.value.trim())result.className="listing-grid category-listing-grid";loadListings({category:c[0],q:e.target.value.trim()},result);
   });
   categoryView.querySelector("#categoryCity").addEventListener("change",e=>{
-    loadListings({category:c[0],city:e.target.value});
+    result.className="listing-grid category-listing-grid";loadListings({category:c[0],city:e.target.value},result);
   });
   categoryView.querySelector("#categorySort").addEventListener("change",e=>{
-    loadListings({category:c[0],sort:e.target.value});
+    result.className="listing-grid category-listing-grid";loadListings({category:c[0],sort:e.target.value},result);
   });
   if(c[0]==="Недвижимость"){
     categoryView.querySelector("#propertyFilterSubmit").addEventListener("click",()=>{
@@ -276,7 +276,7 @@ listingForm.addEventListener("submit",async event=>{
     }
     const listing={
       title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,
-      description:String(data.get("description")).trim(),price:String(data.get("price")||"").trim()||null,
+      description:String(data.get("description")).trim(),price:(/^\\d+(?:[.,]\\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\\s/g,""))?Number(String(data.get("price")).trim().replace(/\\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\\d+(?:[.,]\\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\\s/g,""))?String(data.get("price")).trim():null),
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
       phone:String(data.get("phone")).trim(),photo_url:photoUrl,status:"pending"
@@ -306,7 +306,7 @@ mainNav.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
 
 /* Supabase-backed public listings. The public feed never selects seller phone numbers. */
 function escapeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function formatPrice(value){if(!value)return "Цена договорная";const n=Number(value);return Number.isFinite(n)?new Intl.NumberFormat("ru-BY").format(n)+" BYN":escapeText(value);}
+function formatPrice(value,note){if(value===0)return "Бесплатно";if(value!==null&&value!==undefined&&value!=="")return new Intl.NumberFormat("ru-BY").format(Number(value))+" BYN";return note?escapeText(note):"Цена договорная";}
 function renderListings(items,target=document.querySelector("#listingGrid")){
   if(!target)return;
   target.replaceChildren();
@@ -317,18 +317,17 @@ function renderListings(items,target=document.querySelector("#listingGrid")){
     if(item.photo_url&&/^https:\/\//i.test(item.photo_url)){const img=document.createElement("img");img.src=item.photo_url;img.alt=item.title||"Фото объявления";img.loading="lazy";photo.append(img);}
     else{photo.classList.add("listing-photo-empty");photo.textContent="ПОКУПАЙ";}
     const info=document.createElement("div");info.className="listing-info";
-    const price=document.createElement("div");price.className="listing-price";price.textContent=formatPrice(item.price);
+    const price=document.createElement("div");price.className="listing-price";price.textContent=formatPrice(item.price,item.price_note);
     const title=document.createElement("h3");title.textContent=item.title||"Объявление";
     const meta=document.createElement("p");meta.textContent=[item.city,item.district,item.category].filter(Boolean).join(" · ");
     info.append(price,title,meta);card.append(photo,info);target.append(card);
   });
 }
-async function loadListings(filters={}){
+async function loadListings(filters={},target=document.querySelector("#listingGrid")){
   const config=window.POKUPAI_CONFIG||{};
-  const target=document.querySelector("#listingGrid");
   if(target){target.replaceChildren();const loading=document.createElement("div");loading.className="listing-empty";loading.textContent="Загружаем объявления…";target.append(loading);}
   if(!config.supabaseUrl||!config.supabaseAnonKey){if(target){target.replaceChildren();const note=document.createElement("div");note.className="listing-empty";note.textContent="Объявления появятся здесь после подключения базы данных. Публикация пока находится в подготовке.";target.append(note);}return;}
-  const params=new URLSearchParams({select:"id,title,category,description,price,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
+  const params=new URLSearchParams({select:"id,title,category,description,price,price_note,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
   ["category","region","district","city","subcategory"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
   if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
