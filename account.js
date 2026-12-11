@@ -9,7 +9,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const headers=()=>({"apikey":config.supabaseAnonKey,"Authorization":"Bearer "+(current?.access_token||config.supabaseAnonKey),"Content-Type":"application/json"});
 function show(message){status.textContent=message;}
 function money(value,note){return value===0?"Бесплатно":value!==null&&value!==undefined?new Intl.NumberFormat("ru-BY").format(Number(value))+" BYN":note||"Цена договорная";}
-function signInRequired(){email.textContent="Для доступа к личному кабинету войдите в аккаунт.";show("Войдите или зарегистрируйтесь, чтобы просматривать свои объявления.");const b=document.createElement("a");b.className="sell-btn";b.href="index.html";b.textContent="Перейти ко входу";list.replaceChildren(b);}
+function signInRequired(){email.textContent="Для доступа к личному кабинету войдите в аккаунт.";show("Войдите или зарегистрируйтесь, чтобы просматривать свои объявления.");const b=document.createElement("a");b.className="sell-btn";b.href="index.html?login=1";b.textContent="Перейти ко входу";list.replaceChildren(b);}
 async function ensureSession(){
  if(!current?.refresh_token)return current;
  if(current.expires_at>Date.now()+60000)return current;
