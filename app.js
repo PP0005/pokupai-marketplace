@@ -1,5 +1,5 @@
 const categories = [
-["Автомобили","Машины, мотоциклы, запчасти","🚘","#e8e5df",["Легковые автомобили","Мотоциклы и скутеры","Грузовые автомобили","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы","Спецтехника"]],
+["Автомобили","Легковые и коммерческие авто, мотоциклы и запчасти","🚘","#e8e5df",["Легковые автомобили","Электромобили и гибриды","Мотоциклы и скутеры","Грузовые автомобили","Микроавтобусы и автобусы","Автозапчасти","Шины и диски","Автоаксессуары","Прицепы","Спецтехника","Автомобили на запчасти","Аренда автомобилей"]],
 ["Электроника","Телефоны, ТВ, компьютеры","🎧","#e3edf0",["Мобильные телефоны","Компьютеры","Ноутбуки","Телевизоры","Аудиотехника","Игровые приставки","Планшеты","Бытовая техника"]],
 ["Одежда и обувь","Одежда, обувь, сумки","👟","#f1e7e5",["Женская одежда","Мужская одежда","Детская одежда","Обувь","Сумки и аксессуары","Верхняя одежда","Спецодежда"]],
 ["Недвижимость","Квартиры, дома, участки","🏡","#e6eee5",["Квартиры на продажу","Квартиры в аренду","Комнаты","Дома и коттеджи","Дачи","Земельные участки","Коммерческая недвижимость","Гаражи и парковки"]],
@@ -47,6 +47,21 @@ function showCategory(categoryName){
       <select id="categoryCity" aria-label="Город"><option value="">Вся Беларусь</option><option>Минск</option><option>Брест</option><option>Витебск</option><option>Гомель</option><option>Гродно</option><option>Могилёв</option></select>
       <select id="categorySort" aria-label="Сортировка"><option>Сначала новые</option><option>Сначала дешевле</option><option>Сначала дороже</option></select>
     </div>
+    ${c[0]==="Автомобили"?`
+    <section class="auto-filter-panel" aria-label="Подбор автомобиля">
+      <div class="auto-filter-heading"><div><span class="eyebrow">УДОБНЫЙ ПОИСК</span><h3>Подберите автомобиль</h3><p>Укажите основные параметры, чтобы сузить выбор.</p></div><span class="auto-filter-badge">АВТО</span></div>
+      <div class="auto-filter-grid">
+        <label>Марка<select id="autoMake"><option value="">Любая марка</option><option>BMW</option><option>Audi</option><option>Mercedes-Benz</option><option>Volkswagen</option><option> Opel</option><option>Toyota</option><option>Renault</option><option>Ford</option><option>Škoda</option><option>Volvo</option><option>Другие</option></select></label>
+        <label>Модель<input id="autoModel" type="text" placeholder="Например, 3 Series"></label>
+        <label>Цена от, BYN<input id="autoPriceMin" type="number" min="0" placeholder="Любая"></label>
+        <label>Цена до, BYN<input id="autoPriceMax" type="number" min="0" placeholder="Любая"></label>
+        <label>Год от<select id="autoYear"><option value="">Любой год</option>${Array.from({length:35},(_,i)=>2026-i).map(y=>`<option>${y}</option>`).join("")}</select></label>
+        <label>Тип топлива<select id="autoFuel"><option value="">Любое</option><option>Бензин</option><option>Дизель</option><option>Гибрид</option><option>Электро</option><option>Газ</option></select></label>
+        <label>Коробка передач<select id="autoGear"><option value="">Любая</option><option>Механика</option><option>Автомат</option><option>Робот</option><option>Вариатор</option></select></label>
+        <label>Состояние<select id="autoCondition"><option value="">Любое</option><option>Новый</option><option>С пробегом</option><option>Не на ходу</option></select></label>
+      </div>
+      <button type="button" class="auto-filter-submit" id="autoFilterSubmit">Показать подходящие объявления <span>→</span></button>
+    </section>`: \"`}
     <div class="category-subheading"><div><span class="eyebrow">НАВИГАЦИЯ ПО РАЗДЕЛУ</span><h3>Выберите подкатегорию</h3></div><span class="category-sub-count">${c[4].length} разделов</span></div>
     <div class="subcategory-list">${c[4].map(s=>`<button type="button" data-subcategory="${s}"><span>${s}</span><b>→</b></button>`).join("")}</div>
     <div class="category-result-panel" id="categoryResults">
@@ -63,6 +78,22 @@ function showCategory(categoryName){
   categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
     if(e.key==="Enter"&&e.target.value.trim())showSelection("Поиск: "+e.target.value.trim());
   });
+  if(c[0]==="Автомобили"){
+    categoryView.querySelector("#autoFilterSubmit").addEventListener("click",()=>{
+      const values=[
+        ["Марка",categoryView.querySelector("#autoMake").value],
+        ["Модель",categoryView.querySelector("#autoModel").value.trim()],
+        ["Цена от",categoryView.querySelector("#autoPriceMin").value],
+        ["Цена до",categoryView.querySelector("#autoPriceMax").value],
+        ["Год от",categoryView.querySelector("#autoYear").value],
+        ["Топливо",categoryView.querySelector("#autoFuel").value],
+        ["Коробка",categoryView.querySelector("#autoGear").value],
+        ["Состояние",categoryView.querySelector("#autoCondition").value]
+      ].filter(item=>item[1]).map(item=>item[0]+": "+item[1]);
+      notify(values.length?"Параметры подбора сохранены на странице. Подключение выдачи объявлений — следующий этап.":"Выберите хотя бы один параметр для подбора автомобиля.");
+      if(values.length) result.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  }
   categoryView.querySelector("#postInCategory").addEventListener("click",()=>notify("Выбрана категория «"+c[0]+"». Форму публикации подключим следующим этапом."));
   categoryView.querySelector("#backToCategories").addEventListener("click",()=>{
     categoryView.hidden=true;
