@@ -124,6 +124,7 @@ async function loadMarketCatalogs(){
     const mergedModels=new Map(DEFAULT_VEHICLE_MODELS.map(item=>[`${item.make_slug}::${item.name}`,item]));
     modelRows.forEach(item=>{if(item&&item.make_slug&&item.name)mergedModels.set(`${item.make_slug}::${item.name}`,item);});
     marketVehicleModels=[...mergedModels.values()];
+    refreshListingAttributeOptions();
     if(categoryRows.length){
       categories=categoryRows.map(row=>{
         const old=categories.find(item=>item[0]===row.name)||[];
