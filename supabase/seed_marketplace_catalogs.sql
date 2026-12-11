@@ -1416,7 +1416,7 @@ insert into public.market_locations (code,name,location_type,parent_code,sort_or
 ('BY-MO-HOTIMSK','Хотимск','city','BY-MO',18),
 ('BY-MO-CHAUSY','Чаусы','city','BY-MO',19),
 ('BY-MO-CHERIKOV','Чериков','city','BY-MO',20),
-('BY-MO-SHKLOV','Шклов','city','BY-MO',21),
+('BY-MO-SHKLOV','Шклов','city','BY-MO',21)
 on conflict (code) do nothing;
 
 -- Активируем ранее заведённые записи, если они были отключены.
