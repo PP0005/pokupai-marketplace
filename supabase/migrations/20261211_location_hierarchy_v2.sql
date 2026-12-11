@@ -37,7 +37,7 @@ alter table public.market_locations
   add constraint market_locations_settlement_subtype_check
   check (
     settlement_subtype is null
-    or settlement_subtype in ('urban','resort','working')
+    or (location_type='urban_settlement' and settlement_subtype in ('urban','resort','working'))
   );
 
 create unique index if not exists market_locations_soato_code_uidx
