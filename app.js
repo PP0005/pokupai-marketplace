@@ -276,7 +276,7 @@ listingForm.addEventListener("submit",async event=>{
     }
     const listing={
       title:String(data.get("title")).trim(),category:data.get("category"),subcategory:String(data.get("subcategory")||"").trim()||null,
-      description:String(data.get("description")).trim(),price:(/^\\d+(?:[.,]\\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\\s/g,""))?Number(String(data.get("price")).trim().replace(/\\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\\d+(?:[.,]\\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\\s/g,""))?String(data.get("price")).trim():null),
+      description:String(data.get("description")).trim(),price:(/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?Number(String(data.get("price")).trim().replace(/\s/g,"").replace(",",".")):null),price_note:(String(data.get("price")||"").trim()&&!/^\d+(?:[.,]\d{1,2})?$/.test(String(data.get("price")||"").trim().replace(/\s/g,""))?String(data.get("price")).trim():null),
       condition:data.get("condition")||null,region:data.get("region"),district:String(data.get("district")||"").trim()||null,
       city:String(data.get("city")).trim(),contact_name:String(data.get("contact_name")).trim(),
       phone:String(data.get("phone")).trim(),photo_url:photoUrl,status:"pending"
