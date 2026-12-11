@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -68,7 +68,38 @@
 </section>
 <section class="category-view" id="categoryView" hidden aria-live="polite"></section>
 <section class="promo-strip" id="how"><div class="promo-icon">✳</div><div><b>Есть что предложить?</b><p>Разместите объявление и найдите покупателя.</p></div><button id="sellBtn2">Подать объявление <span>→</span></button></section>
-<section class="popular-section"><div class="section-heading"><div><div class="eyebrow">НАЧНИТЕ С ЭТОГО</div><h2>Популярные запросы</h2></div></div><div class="popular-tags"><button>Смартфоны</button><button>Аренда квартир</button><button>Детские коляски</button><button>Шины и диски</button><button>Ноутбуки</button><button>Диваны</button><button>Работа в Минске</button><button>Велосипеды</button></div></section>
+<section class="special-section" id="specialOffers">
+  <div class="section-heading"><div><div class="eyebrow">ОСОБЫЕ ПРЕДЛОЖЕНИЯ</div><h2>Можно найти по-разному</h2><p class="section-lead">Не только купить — иногда можно получить бесплатно или обменять.</p></div></div>
+  <div class="special-grid">
+    <button class="special-card free-card" type="button" data-special="Отдам бесплатно">
+      <span class="special-photo"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045e1a8?auto=format&fit=crop&w=900&q=85" alt="Уютная мебель и вещи для дома" loading="lazy"></span>
+      <span class="special-copy"><span class="special-kicker">БЕЗ ОПЛАТЫ</span><strong>Отдам бесплатно</strong><span>Полезные вещи, которые отдают даром.</span><b class="special-action">Смотреть предложения <i>→</i></b></span>
+    </button>
+    <button class="special-card swap-card" type="button" data-special="Обмен">
+      <span class="special-photo"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85" alt="Часы и аксессуары для обмена" loading="lazy"></span>
+      <span class="special-copy"><span class="special-kicker">ДОГОВОРИТЕСЬ НАПРЯМУЮ</span><strong>Обменяю</strong><span>Предложите свою вещь в обмен на другую.</span><b class="special-action">Найти обмен <i>→</i></b></span>
+    </button>
+    <button class="special-card sale-card" type="button" data-special="Распродажа">
+      <span class="special-photo"><img src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=900&q=85" alt="Покупки и выгодные предложения" loading="lazy"></span>
+      <span class="special-copy"><span class="special-kicker">ВЫГОДНЫЕ ЦЕНЫ</span><strong>Распродажа</strong><span>Объявления со сниженной ценой.</span><b class="special-action">Смотреть скидки <i>→</i></b></span>
+    </button>
+    <button class="special-card urgent-card" type="button" data-special="Срочно продаю">
+      <span class="special-photo"><img src="https://images.unsplash.com/photo-1556740768-90de374c12ad?auto=format&fit=crop&w=900&q=85" alt="Быстрая покупка и продажа" loading="lazy"></span>
+      <span class="special-copy"><span class="special-kicker">НЕ ХОЧЕТСЯ ЖДАТЬ</span><strong>Срочно продаю</strong><span>Продавцы, которым важно продать быстрее.</span><b class="special-action">Смотреть срочные <i>→</i></b></span>
+    </button>
+  </div>
+</section>
+<section class="popular-section"><div class="section-heading"><div><div class="eyebrow">ЧАСТО ИЩУТ НА ПОКУПАЙ</div><h2>Популярные запросы</h2><p class="section-lead">Выберите тему — подставим её в строку поиска.</p></div></div>
+<div class="popular-tags">
+<button data-search="Смартфоны"><span>01</span> Смартфоны <i>↗</i></button>
+<button data-search="Аренда квартир"><span>02</span> Аренда квартир <i>↗</i></button>
+<button data-search="Детские коляски"><span>03</span> Детские коляски <i>↗</i></button>
+<button data-search="Шины и диски"><span>04</span> Шины и диски <i>↗</i></button>
+<button data-search="Ноутбуки"><span>05</span> Ноутбуки <i>↗</i></button>
+<button data-search="Диваны"><span>06</span> Диваны <i>↗</i></button>
+<button data-search="Работа в Минске"><span>07</span> Работа в Минске <i>↗</i></button>
+<button data-search="Велосипеды"><span>08</span> Велосипеды <i>↗</i></button>
+</div></section>
 </main>
 <footer><a class="brand" href="#"><span class="brand-mark">п</span><span>ПОКУПАЙ</span></a><span>Находи. Покупай. Продавай.</span><span>Беларусь · 2026</span></footer>
 <div class="toast" id="toast" role="status"></div>
