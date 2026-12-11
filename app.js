@@ -139,12 +139,22 @@ function showCategory(categoryName){
     });
   }
   const showSelection=(label)=>{
-    result.innerHTML=`<div class="category-result-icon">⌕</div><div><h3>${label}</h3><p>Категория выбрана. Подключение реальных объявлений, фильтров и публикации будет следующим этапом разработки.</p></div>`;
+    result.replaceChildren();
+    const heading=document.createElement("h3");heading.textContent=label;
+    const note=document.createElement("p");note.textContent="Опубликованные объявления в выбранном разделе.";
+    result.append(heading,note);
     categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.classList.toggle("selected",b.dataset.subcategory===label));
+    loadListings({category:c[0],subcategory:label});
   };
   categoryView.querySelectorAll("[data-subcategory]").forEach(b=>b.addEventListener("click",()=>showSelection(b.dataset.subcategory)));
   categoryView.querySelector("#categorySearch").addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&e.target.value.trim())showSelection("Поиск: "+e.target.value.trim());
+    if(e.key==="Enter"&&e.target.value.trim())loadListings({category:c[0],q:e.target.value.trim()});
+  });
+  categoryView.querySelector("#categoryCity").addEventListener("change",e=>{
+    loadListings({category:c[0],city:e.target.value});
+  });
+  categoryView.querySelector("#categorySort").addEventListener("change",e=>{
+    loadListings({category:c[0],sort:e.target.value});
   });
   if(c[0]==="Недвижимость"){
     categoryView.querySelector("#propertyFilterSubmit").addEventListener("click",()=>{
@@ -321,6 +331,8 @@ async function loadListings(filters={}){
   const params=new URLSearchParams({select:"id,title,category,description,price,city,district,region,condition,photo_url,created_at",status:"eq.published",order:"created_at.desc",limit:"48"});
   if(filters.q)params.set("or","(title.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*,description.ilike.*"+filters.q.replace(/[,*()]/g," ")+"*)");
   ["category","region","district","city","subcategory"].forEach(key=>{if(filters[key])params.set(key,"eq."+filters[key]);});
+  if(filters.sort==="Сначала дешевле")params.set("order","price.asc.nullslast");
+  if(filters.sort==="Сначала дороже")params.set("order","price.desc.nullslast");
   try{
     const response=await fetch(config.supabaseUrl.replace(/\/$/,"")+"/rest/v1/listings?"+params.toString(),{headers:{apikey:config.supabaseAnonKey,Authorization:"Bearer "+config.supabaseAnonKey}});
     if(!response.ok)throw new Error("Не удалось загрузить объявления.");
